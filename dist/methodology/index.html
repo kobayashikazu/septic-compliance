@@ -1,14 +1,28 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-US">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Methodology &amp; Confidence Grading — Septic Compliance</title>
 <meta name="description" content="How we verify septic inspection statutes and assign Confidence A, B, and C grades across all 50 US states.">
-<link rel="canonical" href="https://septic-compliance.pages.dev/methodology/">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+<meta name="theme-color" content="#1F3350">
+<link rel="canonical" href="https://septic-compliance.webmaster-kazu.com/methodology/">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231F3350'/%3E%3Ctext x='16' y='22' font-family='sans-serif' font-size='16' font-weight='800' fill='%23fff' text-anchor='middle'%3ESC%3C/text%3E%3C/svg%3E">
+<meta property="og:site_name" content="Septic Compliance">
+<meta property="og:locale" content="en_US">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Methodology &amp; Confidence Grading — Septic Compliance">
+<meta property="og:description" content="How we verify septic inspection statutes and assign Confidence A, B, and C grades across all 50 US states.">
+<meta property="og:url" content="https://septic-compliance.webmaster-kazu.com/methodology/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Methodology &amp; Confidence Grading — Septic Compliance">
+<meta name="twitter:description" content="How we verify septic inspection statutes and assign Confidence A, B, and C grades across all 50 US states.">
 <style>:root{--navy:#1F3350;--teal:#0E7C86;--ink:#0F172A;--mute:#64748B;--line:#E2E8F0;--bg:#F8FAFC;--amber:#B45309;--red:#991B1B;--green:#166534}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.55}
+.skip{position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden}
+.skip:focus{position:static;width:auto;height:auto;display:inline-block;padding:8px 14px;background:var(--teal);color:#fff;font-weight:700}
 a{color:var(--teal);text-decoration:none}
 a:hover{text-decoration:underline}
 .topbar{background:var(--navy);color:#fff;padding:12px 18px}
@@ -21,18 +35,25 @@ a:hover{text-decoration:underline}
 .nav a.nav-cta{background:var(--teal);color:#fff;padding:4px 10px;border-radius:6px}
 .wrap{max-width:760px;margin:0 auto;padding:24px 18px 60px}
 .wrap.wide{max-width:920px}
+.breadcrumb{font-size:12.5px;color:var(--mute);margin-bottom:8px}
+.breadcrumb a{color:var(--mute)}
+.breadcrumb a:hover{color:var(--teal)}
 .kicker{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--teal);font-weight:700}
 h1{font-size:28px;line-height:1.2;margin:6px 0 10px;letter-spacing:-.02em;color:var(--ink)}
 h2{font-size:19px;line-height:1.3;margin:28px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line);color:var(--navy)}
 h3{font-size:15.5px;margin:18px 0 6px;color:var(--ink)}
 .sub{color:var(--mute);font-size:14.5px;margin-bottom:16px}
 .meta-line{font-size:12.5px;color:var(--mute);margin-bottom:18px}
+.toc{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px 16px;margin:0 0 18px;font-size:13px}
+.toc b{color:var(--navy);display:block;margin-bottom:4px;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase}
+.toc-links{display:flex;gap:12px;flex-wrap:wrap}
 .card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:20px;margin-bottom:18px;box-shadow:0 1px 2px rgba(15,23,42,.05)}
 .verdict{border-radius:10px;padding:22px;color:#fff;margin-bottom:18px}
 .vl{font-size:11px;letter-spacing:.12em;text-transform:uppercase;opacity:.72;font-weight:700;margin-bottom:4px}
 .v{font-size:56px;font-weight:800;letter-spacing:-.04em;line-height:1}
 .vs{font-size:15px;opacity:.93;margin-top:6px}
-table{width:100%;border-collapse:collapse;font-size:13.5px;margin:12px 0;background:#fff}
+.tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:12px 0}
+table{width:100%;border-collapse:collapse;font-size:13.5px;background:#fff}
 th{text-align:left;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);border-bottom:2px solid var(--line);padding:8px}
 td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
 .sum-tbl th{width:185px;background:#F8FAFC;color:var(--mute);border-bottom:1px solid var(--line)}
@@ -73,10 +94,11 @@ footer{border-top:1px solid var(--line);margin-top:36px;padding:20px 18px 40px;f
 .footer-links{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:10px}
 @media(max-width:600px){h1{font-size:23px}.v{font-size:44px}.sum-tbl th{width:130px}}</style>
 
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Article", "headline": "Methodology & Confidence Grading — Septic Compliance", "datePublished": "2026-12-18", "dateModified": "2026-12-18", "mainEntityOfPage": "https://septic-compliance.pages.dev/methodology/", "author": {"@type": "Organization", "name": "Septic Compliance"}, "publisher": {"@type": "Organization", "name": "Septic Compliance"}}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Organization", "@id": "https://septic-compliance.webmaster-kazu.com/#organization", "name": "Septic Compliance", "url": "https://septic-compliance.webmaster-kazu.com/", "description": "Statute-verified point-of-sale septic inspection rules and financial assistance data for US real estate, title, and septic professionals."}, {"@type": "WebSite", "@id": "https://septic-compliance.webmaster-kazu.com/#website", "name": "Septic Compliance", "url": "https://septic-compliance.webmaster-kazu.com/", "publisher": {"@id": "https://septic-compliance.webmaster-kazu.com/#organization"}, "inLanguage": "en-US"}, {"@type": "Article", "headline": "Methodology & Confidence Grading — Septic Compliance", "name": "Methodology & Confidence Grading — Septic Compliance", "description": "How we verify septic inspection statutes and assign Confidence A, B, and C grades across all 50 US states.", "url": "https://septic-compliance.webmaster-kazu.com/methodology/", "datePublished": "2026-12-18", "dateModified": "2026-12-18", "inLanguage": "en-US", "isPartOf": {"@id": "https://septic-compliance.webmaster-kazu.com/#website"}, "mainEntityOfPage": "https://septic-compliance.webmaster-kazu.com/methodology/", "author": {"@id": "https://septic-compliance.webmaster-kazu.com/#organization"}, "publisher": {"@id": "https://septic-compliance.webmaster-kazu.com/#organization"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://septic-compliance.webmaster-kazu.com/"}, {"@type": "ListItem", "position": 2, "name": "Methodology", "item": "https://septic-compliance.webmaster-kazu.com/methodology/"}]}]}</script>
 </head>
 <body>
-<div class="topbar">
+<a class="skip" href="#main-content">Skip to main content</a>
+<header class="topbar">
  <div class="topbar-in">
   <a class="brand" href="/">Septic Compliance</a>
   <nav class="nav" aria-label="Primary">
@@ -88,24 +110,29 @@ footer{border-top:1px solid var(--line);margin-top:36px;padding:20px 18px 40px;f
    <a class="nav-cta" href="/matrix/">Matrix ($79)</a>
   </nav>
  </div>
-</div>
-<main class="wrap">
+</header>
+<main id="main-content" class="wrap">
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a> &rsaquo; <span aria-current="page">Methodology</span></nav>
+<article>
 
 <div class="kicker">Methodology</div>
 <h1>Verification &amp; Confidence Grading</h1>
 <div class="meta-line">Verified <time datetime="2026-12-18">2026-12-18</time> &middot; Next review 2027-03-18</div>
 <p>Every state row carries an explicit confidence grade displayed consistently across the home page, directory, lookup tool, state pages, and paid workbooks. We do not invent fees, deadlines, or licence names where we have not read the primary text.</p>
+<div class="tbl-wrap">
 <table>
- <thead><tr><th>Grade</th><th>Definition</th><th>Count</th></tr></thead>
+ <thead><tr><th scope="col">Grade</th><th scope="col">Definition</th><th scope="col">Count</th></tr></thead>
  <tbody>
   <tr><td><span class="pill badge-A">Primary-source verified (A)</span></td><td>Read against the regulation, statute or the agency&#x27;s own programme page.</td><td>11</td></tr>
   <tr><td><span class="pill badge-B">Secondary compilation (B)</span></td><td>Read from a secondary compilation that quotes the primary text; internally consistent; not independently re-read.</td><td>13</td></tr>
   <tr><td><span class="pill badge-C">Classification-level / conflict (C)</span></td><td>Two sources disagree, or the row is classification-grade only. Do not quote a deadline or a licence name from a C row until a call is made.</td><td>26</td></tr>
  </tbody>
 </table>
+</div>
 <h2>Quarterly review &amp; archive protocol</h2>
 <p>All pages and workbooks are reviewed every 90 days. Every page displays its verification date and next scheduled review date. When a workbook is updated, it is released under a new dated filename while prior versions remain archived for reference.</p>
 
+</article>
 <div class="cp">
  <div>
   <div class="t">The 50-State Compliance Matrix &mdash; 10 sheets</div>
@@ -129,6 +156,7 @@ footer{border-top:1px solid var(--line);margin-top:36px;padding:20px 18px 40px;f
    <a href="/matrix/">50-State Matrix ($79)</a>
    <a href="/financial-matrix/">Financial Matrix ($49)</a>
    <a href="/bundle/">Bundle ($99)</a>
+   <a href="/llms.txt">llms.txt</a>
   </div>
   <p>This is general information, not legal advice. Statutes, ordinances and county programmes change, and county programmes change faster than state ones. Confirm with the authority named on this page before you rely on it in a transaction. Page last verified <time datetime="2026-12-18">2026-12-18</time> &middot; Next review 2027-03-18.</p>
  </div>

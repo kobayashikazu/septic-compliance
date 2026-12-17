@@ -1,14 +1,28 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-US">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>50-State Septic Inspection Matrix — 50 states, 10 sheets</title>
 <meta name="description" content="A $79 spreadsheet, or a blown closing. 50 states classified, 14 deep-dived to primary statutes, 10 Excel sheets + CSV. Verified 2026-12-18.">
-<link rel="canonical" href="https://septic-compliance.pages.dev/matrix/">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+<meta name="theme-color" content="#1F3350">
+<link rel="canonical" href="https://septic-compliance.webmaster-kazu.com/matrix/">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231F3350'/%3E%3Ctext x='16' y='22' font-family='sans-serif' font-size='16' font-weight='800' fill='%23fff' text-anchor='middle'%3ESC%3C/text%3E%3C/svg%3E">
+<meta property="og:site_name" content="Septic Compliance">
+<meta property="og:locale" content="en_US">
+<meta property="og:type" content="article">
+<meta property="og:title" content="50-State Septic Inspection Matrix — 50 states, 10 sheets">
+<meta property="og:description" content="A $79 spreadsheet, or a blown closing. 50 states classified, 14 deep-dived to primary statutes, 10 Excel sheets + CSV. Verified 2026-12-18.">
+<meta property="og:url" content="https://septic-compliance.webmaster-kazu.com/matrix/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="50-State Septic Inspection Matrix — 50 states, 10 sheets">
+<meta name="twitter:description" content="A $79 spreadsheet, or a blown closing. 50 states classified, 14 deep-dived to primary statutes, 10 Excel sheets + CSV. Verified 2026-12-18.">
 <style>:root{--navy:#1F3350;--teal:#0E7C86;--ink:#0F172A;--mute:#64748B;--line:#E2E8F0;--bg:#F8FAFC;--amber:#B45309;--red:#991B1B;--green:#166534}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.55}
+.skip{position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden}
+.skip:focus{position:static;width:auto;height:auto;display:inline-block;padding:8px 14px;background:var(--teal);color:#fff;font-weight:700}
 a{color:var(--teal);text-decoration:none}
 a:hover{text-decoration:underline}
 .topbar{background:var(--navy);color:#fff;padding:12px 18px}
@@ -21,18 +35,25 @@ a:hover{text-decoration:underline}
 .nav a.nav-cta{background:var(--teal);color:#fff;padding:4px 10px;border-radius:6px}
 .wrap{max-width:760px;margin:0 auto;padding:24px 18px 60px}
 .wrap.wide{max-width:920px}
+.breadcrumb{font-size:12.5px;color:var(--mute);margin-bottom:8px}
+.breadcrumb a{color:var(--mute)}
+.breadcrumb a:hover{color:var(--teal)}
 .kicker{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--teal);font-weight:700}
 h1{font-size:28px;line-height:1.2;margin:6px 0 10px;letter-spacing:-.02em;color:var(--ink)}
 h2{font-size:19px;line-height:1.3;margin:28px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line);color:var(--navy)}
 h3{font-size:15.5px;margin:18px 0 6px;color:var(--ink)}
 .sub{color:var(--mute);font-size:14.5px;margin-bottom:16px}
 .meta-line{font-size:12.5px;color:var(--mute);margin-bottom:18px}
+.toc{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px 16px;margin:0 0 18px;font-size:13px}
+.toc b{color:var(--navy);display:block;margin-bottom:4px;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase}
+.toc-links{display:flex;gap:12px;flex-wrap:wrap}
 .card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:20px;margin-bottom:18px;box-shadow:0 1px 2px rgba(15,23,42,.05)}
 .verdict{border-radius:10px;padding:22px;color:#fff;margin-bottom:18px}
 .vl{font-size:11px;letter-spacing:.12em;text-transform:uppercase;opacity:.72;font-weight:700;margin-bottom:4px}
 .v{font-size:56px;font-weight:800;letter-spacing:-.04em;line-height:1}
 .vs{font-size:15px;opacity:.93;margin-top:6px}
-table{width:100%;border-collapse:collapse;font-size:13.5px;margin:12px 0;background:#fff}
+.tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:12px 0}
+table{width:100%;border-collapse:collapse;font-size:13.5px;background:#fff}
 th{text-align:left;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);border-bottom:2px solid var(--line);padding:8px}
 td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
 .sum-tbl th{width:185px;background:#F8FAFC;color:var(--mute);border-bottom:1px solid var(--line)}
@@ -73,10 +94,11 @@ footer{border-top:1px solid var(--line);margin-top:36px;padding:20px 18px 40px;f
 .footer-links{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:10px}
 @media(max-width:600px){h1{font-size:23px}.v{font-size:44px}.sum-tbl th{width:130px}}</style>
 
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Article", "headline": "50-State Septic Inspection Matrix — 50 states, 10 sheets", "datePublished": "2026-12-18", "dateModified": "2026-12-18", "mainEntityOfPage": "https://septic-compliance.pages.dev/matrix/", "author": {"@type": "Organization", "name": "Septic Compliance"}, "publisher": {"@type": "Organization", "name": "Septic Compliance"}}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Organization", "@id": "https://septic-compliance.webmaster-kazu.com/#organization", "name": "Septic Compliance", "url": "https://septic-compliance.webmaster-kazu.com/", "description": "Statute-verified point-of-sale septic inspection rules and financial assistance data for US real estate, title, and septic professionals."}, {"@type": "WebSite", "@id": "https://septic-compliance.webmaster-kazu.com/#website", "name": "Septic Compliance", "url": "https://septic-compliance.webmaster-kazu.com/", "publisher": {"@id": "https://septic-compliance.webmaster-kazu.com/#organization"}, "inLanguage": "en-US"}, {"@type": "Article", "headline": "50-State Septic Inspection Matrix — 50 states, 10 sheets", "name": "50-State Septic Inspection Matrix — 50 states, 10 sheets", "description": "A $79 spreadsheet, or a blown closing. 50 states classified, 14 deep-dived to primary statutes, 10 Excel sheets + CSV. Verified 2026-12-18.", "url": "https://septic-compliance.webmaster-kazu.com/matrix/", "datePublished": "2026-12-18", "dateModified": "2026-12-18", "inLanguage": "en-US", "isPartOf": {"@id": "https://septic-compliance.webmaster-kazu.com/#website"}, "mainEntityOfPage": "https://septic-compliance.webmaster-kazu.com/matrix/", "author": {"@id": "https://septic-compliance.webmaster-kazu.com/#organization"}, "publisher": {"@id": "https://septic-compliance.webmaster-kazu.com/#organization"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://septic-compliance.webmaster-kazu.com/"}, {"@type": "ListItem", "position": 2, "name": "50-State Matrix ($79)", "item": "https://septic-compliance.webmaster-kazu.com/matrix/"}]}, {"@type": "Product", "name": "50-State Point-of-Sale Septic Inspection Matrix", "description": "10-sheet Excel workbook + CSV covering all 50 US states across 7 compliance buckets, 14 primary-verified states, inspector licensing, and 8 source conflicts.", "sku": "SEPTIC-MATRIX-A", "brand": {"@type": "Brand", "name": "Septic Compliance"}, "offers": {"@type": "Offer", "price": "79.00", "priceCurrency": "USD", "availability": "https://schema.org/InStock", "url": "https://nightshade274.gumroad.com/l/50-StatePoint-of-SaleSepticInspectionMatrix"}}, {"@type": "Dataset", "name": "50-State Point-of-Sale Septic Inspection Matrix", "description": "Structured 50-state septic transfer inspection compliance dataset.", "version": "2026-12", "dateModified": "2026-12-18", "spatialCoverage": "United States", "creator": {"@id": "https://septic-compliance.webmaster-kazu.com/#organization"}}]}</script>
 </head>
 <body>
-<div class="topbar">
+<a class="skip" href="#main-content">Skip to main content</a>
+<header class="topbar">
  <div class="topbar-in">
   <a class="brand" href="/">Septic Compliance</a>
   <nav class="nav" aria-label="Primary">
@@ -88,8 +110,10 @@ footer{border-top:1px solid var(--line);margin-top:36px;padding:20px 18px 40px;f
    <a class="nav-cta" href="/matrix/">Matrix ($79)</a>
   </nav>
  </div>
-</div>
-<main class="wrap">
+</header>
+<main id="main-content" class="wrap">
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a> &rsaquo; <span aria-current="page">50-State Matrix ($79)</span></nav>
+<article>
 
 <div class="kicker">Data Product &middot; Edition 2026-12</div>
 <h1>The 50-State Point-of-Sale Septic Inspection Matrix</h1>
@@ -127,17 +151,19 @@ footer{border-top:1px solid var(--line);margin-top:36px;padding:20px 18px 40px;f
 
 <h2>Sample row preview (1 of 14 primary-verified states: Massachusetts)</h2>
 <p>Every DEEP state row carries statute citations, trigger windows, validity rules, explicit inspector disqualifications, fees, failure consequences, and primary source URLs:</p>
+<div class="tbl-wrap">
 <table class="sum-tbl">
  <tbody>
-  <tr><th>State / Depth</th><td><b>MA (Massachusetts)</b> &middot; DEEP &middot; <span class="pill badge-A">Primary-source verified (A)</span></td></tr>
-  <tr><th>Citation</th><td>310 CMR 15.301(1)</td></tr>
-  <tr><th>Trigger window</th><td>At transfer, or within 2 years BEFORE it. If weather prevents it, up to 6 months AFTER, provided the seller notifies the buyer in writing.</td></tr>
-  <tr><th>Validity</th><td>2 years. Extends to 3 years if the report carries pumping records showing at least one pump-out per year. One inspection covers multiple transfers inside the window.</td></tr>
-  <tr><th>Who may inspect</th><td>MassDEP-approved System Inspector ONLY. Certified health officers, registered sanitarians and PEs qualify automatically. &#x27;System inspections conducted by any other individual are not valid for compliance with Title 5.&#x27;</td></tr>
-  <tr><th>Typical fee</th><td>$500-$1,000 (incl. pump-out)</td></tr>
-  <tr><th>If it fails</th><td>Failed system must be upgraded within 2 years even if the sale is cancelled.</td></tr>
+  <tr><th scope="row">State / Depth</th><td><b>MA (Massachusetts)</b> &middot; DEEP &middot; <span class="pill badge-A">Primary-source verified (A)</span></td></tr>
+  <tr><th scope="row">Citation</th><td>310 CMR 15.301(1)</td></tr>
+  <tr><th scope="row">Trigger window</th><td>At transfer, or within 2 years BEFORE it. If weather prevents it, up to 6 months AFTER, provided the seller notifies the buyer in writing.</td></tr>
+  <tr><th scope="row">Validity</th><td>2 years. Extends to 3 years if the report carries pumping records showing at least one pump-out per year. One inspection covers multiple transfers inside the window.</td></tr>
+  <tr><th scope="row">Who may inspect</th><td>MassDEP-approved System Inspector ONLY. Certified health officers, registered sanitarians and PEs qualify automatically. &#x27;System inspections conducted by any other individual are not valid for compliance with Title 5.&#x27;</td></tr>
+  <tr><th scope="row">Typical fee</th><td>$500-$1,000 (incl. pump-out)</td></tr>
+  <tr><th scope="row">If it fails</th><td>Failed system must be upgraded within 2 years even if the sale is cancelled.</td></tr>
  </tbody>
 </table>
+</div>
 
 <h2>Verification boundary (read before buying)</h2>
 <ul>
@@ -173,6 +199,7 @@ footer{border-top:1px solid var(--line);margin-top:36px;padding:20px 18px 40px;f
  <li><strong>Licence:</strong> Personal and internal company use permitted. Redistribution or resale prohibited.</li>
 </ul>
 
+</article>
 
 <div class="bounty">
  <b>Found something wrong?</b>
@@ -190,6 +217,7 @@ footer{border-top:1px solid var(--line);margin-top:36px;padding:20px 18px 40px;f
    <a href="/matrix/">50-State Matrix ($79)</a>
    <a href="/financial-matrix/">Financial Matrix ($49)</a>
    <a href="/bundle/">Bundle ($99)</a>
+   <a href="/llms.txt">llms.txt</a>
   </div>
   <p>This is general information, not legal advice. Statutes, ordinances and county programmes change, and county programmes change faster than state ones. Confirm with the authority named on this page before you rely on it in a transaction. Page last verified <time datetime="2026-12-18">2026-12-18</time> &middot; Next review 2027-03-18.</p>
  </div>

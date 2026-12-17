@@ -1,8 +1,13 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Septic Compliance Media — Static Site Generator (v4)
-Reads septic-data.json and outputs static HTML into dist/ for Cloudflare Pages.
+Septic Compliance Media — Static Site Generator (v5)
+US SEO Best Practices (2026):
+- Canonical custom domain (https://septic-compliance.webmaster-kazu.com)
+- Full JSON-LD graph: Organization, WebSite, WebPage/Article (+isBasedOn), BreadcrumbList, FAQPage, Dataset, Product/Offer
+- GEO / AI Overviews ready: llms.txt, Answer-First 30-second cards, semantic HTML5, jump links
+- Open Graph, Twitter Card, inline SVG favicon, mobile-safe tables, skip-to-content accessibility
+- Cloudflare Pages _redirects + functions/_middleware.js for 301 redirect from pages.dev
 Zero external dependencies (Python 3 standard library only).
 """
 import json
@@ -15,7 +20,7 @@ from urllib.parse import urlparse
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DATA_PATH = os.path.join(BASE_DIR, "septic-data.json")
 DIST_DIR = os.path.join(BASE_DIR, "dist")
-SITE_URL = os.environ.get("SITE_URL", "https://septic-compliance.pages.dev").rstrip("/")
+SITE_URL = os.environ.get("SITE_URL", "https://septic-compliance.webmaster-kazu.com").rstrip("/")
 GUMROAD_A = os.environ.get("GUMROAD_A", "https://nightshade274.gumroad.com/l/50-StatePoint-of-SaleSepticInspectionMatrix")
 GUMROAD_B = os.environ.get("GUMROAD_B", "https://nightshade274.gumroad.com/l/SepticFinancialAssistanceMatrix")
 GUMROAD_BUNDLE = os.environ.get("GUMROAD_BUNDLE", "https://nightshade274.gumroad.com/l/SepticComplianceBundle")
@@ -56,7 +61,6 @@ CHANGELOG = META.get("changelog", [])
 
 CONF_WARN = "Two sources disagree on this figure. Do not quote it in a transaction until you have called the authority named above."
 
-# Official state/local authority names for "Who to contact"
 STATE_AUTHORITIES = {
     "MA": "Local Board of Health and MassDEP (Title 5 programme)",
     "DE": "Delaware DNREC (Division of Water, On-Site Wastewater)",
@@ -159,9 +163,13 @@ def local_rule_30s(r):
 def who_to_contact(r):
     return STATE_AUTHORITIES.get(r["state"], f"{r['stateName']} county or municipal health / permitting department")
 
+FAVICON_DATA = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231F3350'/%3E%3Ctext x='16' y='22' font-family='sans-serif' font-size='16' font-weight='800' fill='%23fff' text-anchor='middle'%3ESC%3C/text%3E%3C/svg%3E"
+
 CSS = """:root{--navy:#1F3350;--teal:#0E7C86;--ink:#0F172A;--mute:#64748B;--line:#E2E8F0;--bg:#F8FAFC;--amber:#B45309;--red:#991B1B;--green:#166534}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.55}
+.skip{position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden}
+.skip:focus{position:static;width:auto;height:auto;display:inline-block;padding:8px 14px;background:var(--teal);color:#fff;font-weight:700}
 a{color:var(--teal);text-decoration:none}
 a:hover{text-decoration:underline}
 .topbar{background:var(--navy);color:#fff;padding:12px 18px}
@@ -174,18 +182,25 @@ a:hover{text-decoration:underline}
 .nav a.nav-cta{background:var(--teal);color:#fff;padding:4px 10px;border-radius:6px}
 .wrap{max-width:760px;margin:0 auto;padding:24px 18px 60px}
 .wrap.wide{max-width:920px}
+.breadcrumb{font-size:12.5px;color:var(--mute);margin-bottom:8px}
+.breadcrumb a{color:var(--mute)}
+.breadcrumb a:hover{color:var(--teal)}
 .kicker{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--teal);font-weight:700}
 h1{font-size:28px;line-height:1.2;margin:6px 0 10px;letter-spacing:-.02em;color:var(--ink)}
 h2{font-size:19px;line-height:1.3;margin:28px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line);color:var(--navy)}
 h3{font-size:15.5px;margin:18px 0 6px;color:var(--ink)}
 .sub{color:var(--mute);font-size:14.5px;margin-bottom:16px}
 .meta-line{font-size:12.5px;color:var(--mute);margin-bottom:18px}
+.toc{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px 16px;margin:0 0 18px;font-size:13px}
+.toc b{color:var(--navy);display:block;margin-bottom:4px;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase}
+.toc-links{display:flex;gap:12px;flex-wrap:wrap}
 .card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:20px;margin-bottom:18px;box-shadow:0 1px 2px rgba(15,23,42,.05)}
 .verdict{border-radius:10px;padding:22px;color:#fff;margin-bottom:18px}
 .vl{font-size:11px;letter-spacing:.12em;text-transform:uppercase;opacity:.72;font-weight:700;margin-bottom:4px}
 .v{font-size:56px;font-weight:800;letter-spacing:-.04em;line-height:1}
 .vs{font-size:15px;opacity:.93;margin-top:6px}
-table{width:100%;border-collapse:collapse;font-size:13.5px;margin:12px 0;background:#fff}
+.tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:12px 0}
+table{width:100%;border-collapse:collapse;font-size:13.5px;background:#fff}
 th{text-align:left;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);border-bottom:2px solid var(--line);padding:8px}
 td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
 .sum-tbl th{width:185px;background:#F8FAFC;color:var(--mute);border-bottom:1px solid var(--line)}
@@ -248,7 +263,8 @@ NOT_NO_INSPECTION_HTML = f"""<div class="diligence">
  <a href="{EPA_FAQ_URL}" target="_blank" rel="noopener noreferrer">EPA Septic FAQ</a>
 </div>"""
 
-CHECKLIST_HTML = """<h2>What to check&mdash;and when</h2>
+CHECKLIST_HTML = """<section id="checklist">
+<h2>What to check&mdash;and when</h2>
 <p style="font-size:13.5px;color:var(--mute)">General transaction steps below are separate from state-specific legal mandates above.</p>
 <h3>Before making an offer</h3>
 <ul>
@@ -276,10 +292,11 @@ CHECKLIST_HTML = """<h2>What to check&mdash;and when</h2>
  <li>Keep the system records with your home documents.</li>
  <li>Ask the local authority or a qualified onsite wastewater professional what maintenance schedule applies to your system.</li>
  <li><strong>Do not treat a real-estate transfer inspection as a guarantee of future performance.</strong></li>
-</ul>"""
+</ul>
+</section>"""
 
 def questions_box(authority_name):
-    return f"""<div class="q-box">
+    return f"""<section id="questions" class="q-box">
  <h3 style="margin-top:0">Questions to ask {esc(authority_name)}</h3>
  <ol>
   <li>Does this property's location have a septic inspection or certification requirement when ownership transfers?</li>
@@ -290,20 +307,71 @@ def questions_box(authority_name):
   <li>If an inspection identifies a problem, what must happen before or after closing?</li>
  </ol>
  <p style="margin:0;font-size:13px;color:var(--mute)"><b>Tip:</b> Ask the authority to point you to the applicable rule or written guidance. Requirements may differ by county or municipality.</p>
-</div>"""
+</section>"""
 
-def schema_json(headline, url_path, faqs=None):
+def render_breadcrumbs(crumbs):
+    if not crumbs:
+        return ""
+    parts = []
+    for i, (label, path) in enumerate(crumbs):
+        if i == len(crumbs) - 1 or not path:
+            parts.append(f'<span aria-current="page">{esc(label)}</span>')
+        else:
+            parts.append(f'<a href="{esc(path)}">{esc(label)}</a>')
+    return f'<nav class="breadcrumb" aria-label="Breadcrumb">{" &rsaquo; ".join(parts)}</nav>'
+
+def schema_json(headline, desc, url_path, faqs=None, breadcrumbs=None, primary_sources=None, extra_schemas=None, page_type="Article"):
+    org_id = SITE_URL + "/#organization"
+    site_id = SITE_URL + "/#website"
+    page_url = SITE_URL + url_path
     graph = [
         {
-            "@type": "Article",
-            "headline": headline,
-            "datePublished": VERIFIED_ON,
-            "dateModified": VERIFIED_ON,
-            "mainEntityOfPage": SITE_URL + url_path,
-            "author": {"@type": "Organization", "name": "Septic Compliance"},
-            "publisher": {"@type": "Organization", "name": "Septic Compliance"}
+            "@type": "Organization",
+            "@id": org_id,
+            "name": "Septic Compliance",
+            "url": SITE_URL + "/",
+            "description": "Statute-verified point-of-sale septic inspection rules and financial assistance data for US real estate, title, and septic professionals."
+        },
+        {
+            "@type": "WebSite",
+            "@id": site_id,
+            "name": "Septic Compliance",
+            "url": SITE_URL + "/",
+            "publisher": {"@id": org_id},
+            "inLanguage": "en-US"
         }
     ]
+    main_node = {
+        "@type": page_type,
+        "headline": headline,
+        "name": headline,
+        "description": desc,
+        "url": page_url,
+        "datePublished": VERIFIED_ON,
+        "dateModified": VERIFIED_ON,
+        "inLanguage": "en-US",
+        "isPartOf": {"@id": site_id},
+        "mainEntityOfPage": page_url,
+        "author": {"@id": org_id},
+        "publisher": {"@id": org_id}
+    }
+    if primary_sources:
+        main_node["isBasedOn"] = primary_sources
+    graph.append(main_node)
+
+    if breadcrumbs:
+        graph.append({
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+                {
+                    "@type": "ListItem",
+                    "position": idx + 1,
+                    "name": label,
+                    "item": SITE_URL + (path or url_path)
+                }
+                for idx, (label, path) in enumerate(breadcrumbs)
+            ]
+        })
     if faqs:
         graph.append({
             "@type": "FAQPage",
@@ -315,26 +383,47 @@ def schema_json(headline, url_path, faqs=None):
                 } for q, a in faqs
             ]
         })
+    if extra_schemas:
+        graph.extend(extra_schemas)
     return json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False)
 
-def render_page(title, desc, url_path, body_html, wide=False, include_cta=True, faqs=None, extra_head="", extra_script=""):
+def render_page(title, desc, url_path, body_html, wide=False, include_cta=True, faqs=None,
+                breadcrumbs=None, primary_sources=None, extra_schemas=None, extra_head="",
+                extra_script="", robots="index, follow, max-snippet:-1, max-image-preview:large",
+                og_type="article", page_type="Article"):
     wrap_cls = "wrap wide" if wide else "wrap"
     cta_block = CTA_HTML if include_cta else ""
-    ld = schema_json(title, url_path, faqs)
+    bc_html = render_breadcrumbs(breadcrumbs)
+    canonical = SITE_URL + url_path
+    ld = schema_json(title, desc, url_path, faqs=faqs, breadcrumbs=breadcrumbs,
+                     primary_sources=primary_sources, extra_schemas=extra_schemas, page_type=page_type)
     return f"""<!DOCTYPE html>
-<html lang="en">
+<html lang="en-US">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{esc(title)}</title>
 <meta name="description" content="{esc(desc)}">
-<link rel="canonical" href="{esc(SITE_URL + url_path)}">
+<meta name="robots" content="{esc(robots)}">
+<meta name="theme-color" content="#1F3350">
+<link rel="canonical" href="{esc(canonical)}">
+<link rel="icon" type="image/svg+xml" href="{FAVICON_DATA}">
+<meta property="og:site_name" content="Septic Compliance">
+<meta property="og:locale" content="en_US">
+<meta property="og:type" content="{esc(og_type)}">
+<meta property="og:title" content="{esc(title)}">
+<meta property="og:description" content="{esc(desc)}">
+<meta property="og:url" content="{esc(canonical)}">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="{esc(title)}">
+<meta name="twitter:description" content="{esc(desc)}">
 <style>{CSS}</style>
 {extra_head}
 <script type="application/ld+json">{ld}</script>
 </head>
 <body>
-<div class="topbar">
+<a class="skip" href="#main-content">Skip to main content</a>
+<header class="topbar">
  <div class="topbar-in">
   <a class="brand" href="/">Septic Compliance</a>
   <nav class="nav" aria-label="Primary">
@@ -346,9 +435,12 @@ def render_page(title, desc, url_path, body_html, wide=False, include_cta=True, 
    <a class="nav-cta" href="/matrix/">Matrix ($79)</a>
   </nav>
  </div>
-</div>
-<main class="{wrap_cls}">
+</header>
+<main id="main-content" class="{wrap_cls}">
+{bc_html}
+<article>
 {body_html}
+</article>
 {cta_block}
 {BOUNTY_HTML}
 </main>
@@ -361,6 +453,7 @@ def render_page(title, desc, url_path, body_html, wide=False, include_cta=True, 
    <a href="/matrix/">50-State Matrix ($79)</a>
    <a href="/financial-matrix/">Financial Matrix ($49)</a>
    <a href="/bundle/">Bundle ($99)</a>
+   <a href="/llms.txt">llms.txt</a>
   </div>
   <p>This is general information, not legal advice. Statutes, ordinances and county programmes change, and county programmes change faster than state ones. Confirm with the authority named on this page before you rely on it in a transaction. Page last verified <time datetime="{VERIFIED_ON}">{VERIFIED_ON}</time> &middot; Next review {NEXT_REVIEW}.</p>
  </div>
@@ -415,8 +508,9 @@ def build_home():
 {NOT_NO_INSPECTION_HTML}
 
 <h2>Four states almost every published table gets wrong</h2>
+<div class="tbl-wrap">
 <table>
- <thead><tr><th>State</th><th>What you will read elsewhere</th><th>What the statute actually says</th><th>Deep dive</th></tr></thead>
+ <thead><tr><th scope="col">State</th><th scope="col">What you will read elsewhere</th><th scope="col">What the statute actually says</th><th scope="col">Deep dive</th></tr></thead>
  <tbody>
   <tr><td><b>Florida</b></td><td>Listed as simply having no requirement.</td><td>Local governments are <b>prohibited</b> from mandating a point-of-sale inspection (<a href="https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&amp;URL=0300-0399/0381/Sections/0381.0065.html" target="_blank" rel="noopener noreferrer">s.381.0065(4)(x) F.S.</a>, ch.2026-62).</td><td><a href="/inspection/florida-prohibited/">Read statute &rarr;</a></td></tr>
   <tr><td><b>Virginia</b></td><td>HB 2671 described as mandatory &ldquo;with no exceptions&rdquo;.</td><td>Sets a minimum standard only for inspections that are <b>requested</b>. Does not require anyone to request one.</td><td><a href="/inspection/virginia-hb2671/">Read statute &rarr;</a></td></tr>
@@ -424,6 +518,7 @@ def build_home():
   <tr><td><b>Pennsylvania</b></td><td>Filed as &ldquo;statewide mandatory&rdquo;.</td><td>Act 537 is enforced township by township. No statewide trigger; local ordinances, appraisals, and contracts drive inspections.</td><td><a href="/inspection/pennsylvania-local/">Read Act 537 &rarr;</a></td></tr>
  </tbody>
 </table>
+</div>
 
 <h2>Key compliance guides</h2>
 <div class="grid">
@@ -443,7 +538,7 @@ def build_home():
     write_file("index.html", render_page(
         "Septic Compliance — Does a home sale require a septic inspection?",
         "Check the state rule and find out what else to verify before closing. 50 states classified, 14 verified against primary statutes. Verified " + VERIFIED_ON + ".",
-        "/", body
+        "/", body, og_type="website", page_type="WebPage"
     ))
 
 # ============================================================ 2. INSPECTION HUB
@@ -460,15 +555,29 @@ def build_inspection_hub():
 <h1>50-State Septic Inspection Requirements at Sale ({YEAR})</h1>
 <div class="sub">Every US state falls into one of seven buckets. Verification depth is shown consistently on every row. Use the <a href="/inspection/lookup/">interactive lookup checklist</a> to combine state rules with financing.</div>
 {verified_line()}
+<div class="tbl-wrap">
 <table>
- <thead><tr><th>State</th><th>Bucket</th><th>Depth</th><th>Verification level</th></tr></thead>
+ <thead><tr><th scope="col">State</th><th scope="col">Bucket</th><th scope="col">Depth</th><th scope="col">Verification level</th></tr></thead>
  <tbody>{rows}</tbody>
 </table>
+</div>
 """
+    dataset_schema = [{
+        "@type": "Dataset",
+        "name": f"US 50-State Point-of-Sale Septic Inspection Requirements ({YEAR})",
+        "description": "50-state classification of point-of-sale septic inspection mandates, inspector qualification rules, validity periods, and statutory citations.",
+        "url": SITE_URL + "/inspection/",
+        "version": META["version"],
+        "dateModified": VERIFIED_ON,
+        "spatialCoverage": "United States",
+        "creator": {"@id": SITE_URL + "/#organization"}
+    }]
     write_file("inspection/index.html", render_page(
         f"50-State Point-of-Sale Septic Inspection Requirements ({YEAR})",
         "Browse all 50 US states by septic inspection requirement at property transfer. 14 states verified to primary statutes.",
-        "/inspection/", body
+        "/inspection/", body,
+        breadcrumbs=[("Home", "/"), ("50-State Inspection Rules", "/inspection/")],
+        extra_schemas=dataset_schema
     ))
 
 # ============================================================ 3. LOOKUP TOOL
@@ -551,7 +660,7 @@ dd{margin:0}
 
  <div class="card">
   <h2 style="margin-top:0" id="ans30Title">30-second answer</h2>
-  <table class="sum-tbl"><tbody id="ans30Body"></tbody></table>
+  <div class="tbl-wrap"><table class="sum-tbl"><tbody id="ans30Body"></tbody></table></div>
   <div id="whyBox" class="cite-box"></div>
   <div id="extra"></div>
   <p id="stateLink" style="margin:14px 0 0;font-size:13.5px"></p>
@@ -568,10 +677,12 @@ dd{margin:0}
 
 <div class="card">
  <h2 style="margin-top:0">All 50 states (summary)</h2>
+ <div class="tbl-wrap">
  <table>
-  <thead><tr><th>State</th><th>Answer</th><th>Verification level</th></tr></thead>
+  <thead><tr><th scope="col">State</th><th scope="col">Answer</th><th scope="col">Verification level</th></tr></thead>
   <tbody id="tbl"></tbody>
  </table>
+ </div>
  <div style="font-size:12.5px;color:var(--mute);margin-top:10px">
   <b>Verification levels:</b> {conf_badge("A")} &middot; {conf_badge("B")} &middot; {conf_badge("C")}. Do not quote a filing deadline or licence name from a Classification / C row without calling the local authority.
  </div>
@@ -593,6 +704,11 @@ DATA.forEach(d => {{
 }});
 const m = Object.fromEntries(DATA.map(d => [d.st, d]));
 const lm = Object.fromEntries(LENDERS.map(l => [l.loanType, l]));
+
+// Support deep-link ?state=MA without pre-selecting by default
+const params = new URLSearchParams(window.location.search);
+const qState = (params.get("state") || "").toUpperCase();
+if (qState && m[qState]) sel.value = qState;
 
 function esc(t){{ return (t||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }}
 
@@ -681,7 +797,9 @@ render();
     write_file("inspection/lookup/index.html", render_page(
         "Do you need a septic inspection to sell? 50 states, verified",
         "Interactive 50-state septic inspection checklist separating state/local mandates, lender & appraiser triggers, and buyer due diligence. No registration required.",
-        "/inspection/lookup/", body, wide=True, extra_head=extra_head, extra_script=script
+        "/inspection/lookup/", body, wide=True, extra_head=extra_head, extra_script=script,
+        breadcrumbs=[("Home", "/"), ("50-State Inspection Rules", "/inspection/"), ("50-State Lookup", "/inspection/lookup/")],
+        page_type="WebPage"
     ))
 
 # ============================================================ 4. STATE PAGES (50)
@@ -709,20 +827,21 @@ def build_state_pages():
         prim_urls, _ = split_sources(r["sources"])
         contact = who_to_contact(r)
 
-        # 30-second answer card (separating Statewide / Local / Lender / Buyer due diligence)
-        ans30_card = f"""<div class="card">
+        ans30_card = f"""<section id="answer" class="card">
  <h2 style="margin-top:0">30-second answer: septic inspections when selling in {esc(r["stateName"])}</h2>
+ <div class="tbl-wrap">
  <table class="sum-tbl">
   <tbody>
-   <tr><th>Statewide transfer rule</th><td>{esc(statewide_rule_30s(r))}</td></tr>
-   <tr><th>Local rules</th><td>{esc(local_rule_30s(r))}</td></tr>
-   <tr><th>Lender requirements</th><td>A lender may require additional documentation or an inspection depending on loan type, appraiser findings, and lender overlays. Ask your loan officer or underwriter about your specific loan and property.</td></tr>
-   <tr><th>Optional buyer due diligence</th><td>Separate from legal mandates: EPA recommends a pre-purchase inspection of permits, tank, piping, and drainfield (<a href="{EPA_BUYER_GUIDE_URL}" target="_blank" rel="noopener noreferrer">EPA Guide</a>).</td></tr>
-   <tr><th>Who to contact</th><td>{esc(contact)}</td></tr>
-   <tr><th>Best next step</th><td>Confirm the rule with the authority that permits or regulates septic systems for the property's location. If a loan is involved, confirm the lender's requirements separately.</td></tr>
-   <tr><th>Evidence level</th><td>{conf_badge(r["confidence"])} &middot; Last checked <time datetime="{VERIFIED_ON}">{VERIFIED_LONG}</time></td></tr>
+   <tr><th scope="row">Statewide transfer rule</th><td>{esc(statewide_rule_30s(r))}</td></tr>
+   <tr><th scope="row">Local rules</th><td>{esc(local_rule_30s(r))}</td></tr>
+   <tr><th scope="row">Lender requirements</th><td>A lender may require additional documentation or an inspection depending on loan type, appraiser findings, and lender overlays. Ask your loan officer or underwriter about your specific loan and property.</td></tr>
+   <tr><th scope="row">Optional buyer due diligence</th><td>Separate from legal mandates: EPA recommends a pre-purchase inspection of permits, tank, piping, and drainfield (<a href="{EPA_BUYER_GUIDE_URL}" target="_blank" rel="noopener noreferrer">EPA Guide</a>).</td></tr>
+   <tr><th scope="row">Who to contact</th><td>{esc(contact)}</td></tr>
+   <tr><th scope="row">Best next step</th><td>Confirm the rule with the authority that permits or regulates septic systems for the property's location. <a href="/inspection/lookup/?state={r["state"]}">Run interactive loan check for {r["state"]} &rarr;</a></td></tr>
+   <tr><th scope="row">Evidence level</th><td>{conf_badge(r["confidence"])} &middot; Last checked <time datetime="{VERIFIED_ON}">{VERIFIED_LONG}</time></td></tr>
   </tbody>
  </table>
+ </div>
  <div class="cite-box" style="margin-bottom:0">
   <b>Why this answer?</b>
   <ul style="margin:6px 0 0 18px;padding:0">
@@ -734,7 +853,7 @@ def build_state_pages():
   </ul>
   {"" if r["depth"] == "DEEP" else '<p style="margin:8px 0 0;color:#713F12"><b>Classification-level research:</b> This state summary has not yet been verified against the controlling statute or regulation. Confirm with the local authority before relying on a deadline, inspector qualification, or transaction-specific exemption.</p>'}
  </div>
-</div>"""
+</section>"""
 
         c_warn = f'<div class="warn-c">{conf_badge("C")}<br>{CONF_WARN}</div>' if r["confidence"] == "C" else ""
         st_conflicts = CONFLICTS_BY_CODE.get(r["state"], [])
@@ -743,7 +862,23 @@ def build_state_pages():
             items = "".join(f'<li><b>{esc(c["field"])}:</b> {esc(c["sourceA"])} <i>vs.</i> {esc(c["sourceB"])}</li>' for c in st_conflicts)
             conflict_box = f'<div class="warn-c"><b>Open source conflict (unresolved):</b><ul>{items}</ul></div>'
 
+        toc_html = ""
         if r["depth"] == "DEEP":
+            toc_html = """<nav class="toc" aria-label="On this page">
+ <b>On this page</b>
+ <div class="toc-links">
+  <a href="#answer">30-second answer</a>
+  <a href="#details">Statutory details</a>
+  <a href="#who">Who can inspect</a>
+  <a href="#validity">Validity</a>
+  <a href="#exemptions">Exemptions &amp; traps</a>
+  <a href="#questions">Questions to ask</a>
+  <a href="#checklist">Checklist</a>
+  <a href="#lenders">Financing</a>
+  <a href="#faq">FAQ</a>
+  <a href="#sources">Sources</a>
+ </div>
+</nav>"""
             faqs = [
                 (f"Does {r['stateName']} require a septic inspection to sell a house?",
                  f"{r['verdictSub']} {r['triggerWindow']}"),
@@ -759,25 +894,35 @@ def build_state_pages():
                  "Not as a blanket agency mandate. FHA, VA, and USDA require an inspection when the appraiser observes failure/MPR issues, when state or local law mandates it, or when the individual lender imposes an overlay.")
             ]
             deep_sections = f"""
+<section id="details">
 <h2>State &amp; local statutory details</h2>
 <p><strong>{esc(r["verdictSub"])}</strong> {esc(r["triggerWindow"])}</p>
 <p><strong>Disclosure form / rule:</strong> {esc(disc) if disc else "Not published."}</p>
 {c_warn}
 {conflict_box}
+</section>
 
+<section id="who">
 <h2>Who is allowed to perform it (and who is NOT valid)</h2>
 <p>{esc(r["whoMayInspect"])}</p>
 <p>See the cross-state <a href="/inspection/who-can-inspect/">Who Can Inspect licence matrix</a> to check where a general home inspector's report is legally invalid.</p>
+</section>
 
+<section id="validity">
 <h2>How long the report stays valid</h2>
 <p>{esc(r["validity"]) if r["validity"] else "Not fixed by statute."}</p>
 <p>Compare with other states in <a href="/inspection/how-long-valid/">How Long Is a Septic Inspection Valid?</a></p>
+</section>
 
+<section id="failure">
 <h2>What happens if it fails</h2>
 <p>{esc(r["ifItFails"]) if r["ifItFails"] else "Not specified at the state level."}</p>
+</section>
 
+<section id="exemptions">
 <h2>Exemptions and traps</h2>
 <p>{esc(r["exemptionsAndTraps"])}</p>
+</section>
 """
         else:
             faqs = [
@@ -789,13 +934,17 @@ def build_state_pages():
                  disc or "Confirm with the local real estate board or attorney.")
             ]
             deep_sections = f"""
+<section id="details">
 <h2>State classification summary</h2>
 <p><strong>{esc(r["verdictSub"])}</strong> {esc(r["exemptionsAndTraps"])}</p>
 <p><strong>Disclosure form / rule:</strong> {esc(disc) if disc else "Not published."}</p>
 {c_warn}
+</section>
 
+<section id="unverified">
 <h2>What we have not verified</h2>
 <p>We classified {esc(r["stateName"])} from a 50-state compilation that states it checked the primary text. We have not independently re-read the statute. For {esc(r["stateName"])} the practical answer is <em>{esc(r["verdictSub"])}</em>, and a call to {esc(contact)} takes about ten minutes. We would rather tell you that than print a deadline or fee we cannot stand behind.</p>
+</section>
 """
 
         faq_html = "".join(f'<div class="faq-q">{esc(q)}</div><p class="faq-a">{esc(a)}</p>' for q, a in faqs)
@@ -806,7 +955,7 @@ def build_state_pages():
         )
 
         body = f"""
-<div class="kicker"><a href="/inspection/">All 50 States</a> &rsaquo; {esc(r["stateName"])}</div>
+<div class="kicker">State Compliance Guide &middot; {esc(r["state"])}</div>
 <h1>Septic Inspection When Selling in {esc(r["stateName"])}</h1>
 {verified_line()}
 
@@ -816,34 +965,50 @@ def build_state_pages():
  <div class="vs">{esc(r["verdictSub"])}</div>
 </div>
 
+{toc_html}
 {ans30_card}
-
 {deep_sections}
-
 {questions_box(contact)}
-
 {CHECKLIST_HTML}
 
+<section id="lenders">
 <h2>Financing &amp; appraiser triggers (FHA, VA, USDA)</h2>
 <p>Federal loan programmes do <strong>not</strong> impose a single blanket septic inspection mandate on every home. Inspections depend on four distinct layers: <strong>program baseline</strong>, <strong>state/local law</strong>, <strong>appraiser site findings</strong>, and <strong>lender overlays</strong>:</p>
+<div class="tbl-wrap">
 <table>
- <thead><tr><th>Loan type</th><th>Program baseline</th><th>When an inspection is triggered</th></tr></thead>
+ <thead><tr><th scope="col">Loan type</th><th scope="col">Program baseline</th><th scope="col">When an inspection is triggered</th></tr></thead>
  <tbody>{lender_rows}</tbody>
 </table>
+</div>
 <p><a href="/inspection/lender-overlay/">See all 6 loan types &amp; primary agency documents &rarr;</a></p>
+</section>
 
+<section id="faq">
 <h2>Frequently asked questions</h2>
 {faq_html}
+</section>
 
+<section id="sources">
 <h2>Sources</h2>
 {render_sources_section(r["sources"], r["confidence"])}
+</section>
 
+<section>
 <h2>Other states with the same rule</h2>
 <ul>{related_html}</ul>
+</section>
 """
         t = state_title(r)
         desc = f"{r['stateName']}: {r['verdictSub']} {r['citation'] or r['classLabel']}. Verified {VERIFIED_ON}."
-        write_file(f"inspection/{r['slug']}/index.html", render_page(t, desc, f"/inspection/{r['slug']}/", body, faqs=faqs))
+        write_file(
+            f"inspection/{r['slug']}/index.html",
+            render_page(
+                t, desc, f"/inspection/{r['slug']}/", body,
+                faqs=faqs,
+                breadcrumbs=[("Home", "/"), ("50-State Inspection Rules", "/inspection/"), (r["stateName"], f"/inspection/{r['slug']}/")],
+                primary_sources=prim_urls if prim_urls else None
+            )
+        )
 
 # ============================================================ 5. WAVE 1 MYTH BUSTERS & ANGLE PAGES
 def build_wave1():
@@ -898,7 +1063,9 @@ def build_wave1():
     write_file("inspection/florida-prohibited/index.html", render_page(
         "Florida Prohibits Point-of-Sale Septic Inspections. Here's the Statute.",
         "A Florida city or county may not require a septic inspection when a home sells. Direct links to Florida Statutes §381.0065 and §381.00651. Verified " + VERIFIED_ON + ".",
-        "/inspection/florida-prohibited/", fl_body
+        "/inspection/florida-prohibited/", fl_body,
+        breadcrumbs=[("Home", "/"), ("50-State Inspection Rules", "/inspection/"), ("Florida Prohibited", "/inspection/florida-prohibited/")],
+        primary_sources=[fl_381_0065, fl_381_00651]
     ))
 
     va = BY_CODE["VA"]
@@ -937,10 +1104,12 @@ def build_wave1():
     write_file("inspection/virginia-hb2671/index.html", render_page(
         "Virginia HB 2671 Did Not Make Septic Inspections Mandatory",
         "Va. Code 59.1-310.7 sets a minimum standard for requested septic inspections; it does not mandate one at every sale. Verified " + VERIFIED_ON + ".",
-        "/inspection/virginia-hb2671/", va_body
+        "/inspection/virginia-hb2671/", va_body,
+        breadcrumbs=[("Home", "/"), ("50-State Inspection Rules", "/inspection/"), ("Virginia HB 2671", "/inspection/virginia-hb2671/")]
     ))
 
     nj = BY_CODE["NJ"]
+    nj_reg = "https://www.law.cornell.edu/regulations/new-jersey/N-J-A-C-7-9A-12-6"
     nj_body = f"""
 <div class="kicker">Statute Verification &middot; New Jersey</div>
 <h1>New Jersey has no statewide septic inspection mandate &mdash; and no inspector licence</h1>
@@ -957,7 +1126,7 @@ def build_wave1():
 <h2>What N.J.A.C. 7:9A-12.6 actually governs</h2>
 <div class="cite-box">
  <b>Scope:</b> State regulation (inspection protocol only); local municipal ordinances decide whether an inspection is required<br>
- <b>Primary regulation:</b> <a href="https://www.law.cornell.edu/regulations/new-jersey/N-J-A-C-7-9A-12-6" target="_blank" rel="noopener noreferrer">N.J.A.C. 7:9A-12.6</a><br>
+ <b>Primary regulation:</b> <a href="{nj_reg}" target="_blank" rel="noopener noreferrer">N.J.A.C. 7:9A-12.6</a><br>
  <b>Verification:</b> {conf_badge("A")} &middot; Verified <time datetime="{VERIFIED_ON}">{VERIFIED_ON}</time>
 </div>
 <p>N.J.A.C. 7:9A-12.6 sets the <strong>protocol</strong> that a real-estate transfer inspection must follow when one is performed. NJDEP maintains a voluntary self-certifying registry, not a state licence. Local township ordinances carry the actual legal force.</p>
@@ -975,7 +1144,9 @@ def build_wave1():
     write_file("inspection/new-jersey-protocol/index.html", render_page(
         "New Jersey Septic Inspection at Sale: Protocol Only, No State Mandate",
         "N.J.A.C. 7:9A-12.6 sets the inspection protocol, not a statewide mandate. Townships decide, and NJ has no inspector licence. Verified " + VERIFIED_ON + ".",
-        "/inspection/new-jersey-protocol/", nj_body
+        "/inspection/new-jersey-protocol/", nj_body,
+        breadcrumbs=[("Home", "/"), ("50-State Inspection Rules", "/inspection/"), ("New Jersey Protocol", "/inspection/new-jersey-protocol/")],
+        primary_sources=[nj_reg]
     ))
 
     pa = BY_CODE["PA"]
@@ -1013,7 +1184,8 @@ def build_wave1():
     write_file("inspection/pennsylvania-local/index.html", render_page(
         "Pennsylvania Septic Inspection at Sale: Township Ordinances, Not Statewide",
         "Act 537 is enforced locally by townships and boroughs, not as a statewide point-of-sale mandate. Verified " + VERIFIED_ON + ".",
-        "/inspection/pennsylvania-local/", pa_body
+        "/inspection/pennsylvania-local/", pa_body,
+        breadcrumbs=[("Home", "/"), ("50-State Inspection Rules", "/inspection/"), ("Pennsylvania Act 537", "/inspection/pennsylvania-local/")]
     ))
 
     who_body = f"""
@@ -1022,8 +1194,9 @@ def build_wave1():
 <div class="sub">Order the wrong person and the report is legally invalid. Below are six key states; the full 50-state licence column is in the <a href="/matrix/">$79 Matrix</a>.</div>
 {verified_line()}
 
+<div class="tbl-wrap">
 <table>
- <thead><tr><th>State</th><th>Who is legally allowed</th><th>Home inspector valid?</th></tr></thead>
+ <thead><tr><th scope="col">State</th><th scope="col">Who is legally allowed</th><th scope="col">Home inspector valid?</th></tr></thead>
  <tbody>
   <tr><td><a href="/inspection/massachusetts/"><b>MA</b></a></td><td>MassDEP-approved System Inspector only. <em>&ldquo;System inspections conducted by any other individual are not valid for compliance with Title 5.&rdquo;</em></td><td style="color:var(--red);font-weight:700">NO</td></tr>
   <tr><td><a href="/inspection/delaware/"><b>DE</b></a></td><td>Class H System Inspector only (Class F hauler for pump-out). <em>&ldquo;No other license class covers this transaction requirement.&rdquo;</em></td><td style="color:var(--red);font-weight:700">NO</td></tr>
@@ -1033,11 +1206,13 @@ def build_wave1():
   <tr><td><a href="/inspection/pennsylvania/"><b>PA</b></a></td><td>Township-named; no state POS licence. Check whether the township accepts a home-inspector add-on.</td><td style="color:var(--amber);font-weight:700">SOMETIMES</td></tr>
  </tbody>
 </table>
+</div>
 """
     write_file("inspection/who-can-inspect/index.html", render_page(
         "Who is allowed to perform a septic inspection? 14 states, by licence",
         "Check where a general home inspector's septic report is legally invalid. Massachusetts Title 5, Delaware Class H, NC, VA, NJ, and PA. Verified " + VERIFIED_ON + ".",
-        "/inspection/who-can-inspect/", who_body
+        "/inspection/who-can-inspect/", who_body,
+        breadcrumbs=[("Home", "/"), ("50-State Inspection Rules", "/inspection/"), ("Who Can Inspect", "/inspection/who-can-inspect/")]
     ))
 
     valid_rows = "".join(
@@ -1049,15 +1224,18 @@ def build_wave1():
 <h1>How long is a septic inspection valid?</h1>
 <div class="sub">Every state where we verified the validity window against primary or county-level rules.</div>
 {verified_line()}
+<div class="tbl-wrap">
 <table>
- <thead><tr><th>State</th><th>Validity window</th><th>Verification level</th></tr></thead>
+ <thead><tr><th scope="col">State</th><th scope="col">Validity window</th><th scope="col">Verification level</th></tr></thead>
  <tbody>{valid_rows}</tbody>
 </table>
+</div>
 """
     write_file("inspection/how-long-valid/index.html", render_page(
         "How long is a septic inspection valid? Every state we could verify",
         "Septic inspection validity windows by state: MA (2-3 years), DE (36 months), WA Snohomish (12 months), MN CoC (3-5 years), WI (3 years). Verified " + VERIFIED_ON + ".",
-        "/inspection/how-long-valid/", valid_body
+        "/inspection/how-long-valid/", valid_body,
+        breadcrumbs=[("Home", "/"), ("50-State Inspection Rules", "/inspection/"), ("How Long Valid", "/inspection/how-long-valid/")]
     ))
 
     l_rows = "".join(
@@ -1080,18 +1258,20 @@ def build_wave1():
  <b>Why this distinction matters:</b> Many real-estate summaries claim FHA, VA, and USDA universally require a septic inspection on every transaction. Official federal guidance is narrower: program rules focus on appraiser observation of malfunction/MPR compliance, while state/local law or individual lender overlays can still require an inspection.
 </div>
 
+<div class="tbl-wrap">
 <table>
  <thead>
   <tr>
-   <th>Loan type</th>
-   <th>Program baseline</th>
-   <th>When an inspection is triggered</th>
-   <th>Who decides</th>
-   <th>Primary source</th>
+   <th scope="col">Loan type</th>
+   <th scope="col">Program baseline</th>
+   <th scope="col">When an inspection is triggered</th>
+   <th scope="col">Who decides</th>
+   <th scope="col">Primary source</th>
   </tr>
  </thead>
  <tbody>{l_rows}</tbody>
 </table>
+</div>
 
 <h2>The 4-layer check before closing</h2>
 <ol>
@@ -1106,7 +1286,13 @@ def build_wave1():
     write_file("inspection/lender-overlay/index.html", render_page(
         "Lender Septic Inspection Rules: FHA, VA, USDA & Conventional (Primary Sources)",
         "FHA, VA, and USDA septic inspection requirements separated into program baseline, appraiser triggers, state/local law, and lender overlays. Verified " + VERIFIED_ON + ".",
-        "/inspection/lender-overlay/", lender_body, wide=True
+        "/inspection/lender-overlay/", lender_body, wide=True,
+        breadcrumbs=[("Home", "/"), ("50-State Inspection Rules", "/inspection/"), ("Lender & Appraiser Rules", "/inspection/lender-overlay/")],
+        primary_sources=[
+            "https://www.hud.gov/sites/dfiles/OCHCO/documents/2025-18hsgml.pdf",
+            "https://www.rd.usda.gov/media/file/download/new-lender-training-part-4-508.pdf",
+            "https://www.benefits.va.gov/HOMELOANS/training/appraiser/"
+        ]
     ))
 
     lo_rows = "".join(
@@ -1118,17 +1304,20 @@ def build_wave1():
 <h1>States where your county or town decides</h1>
 <div class="sub">In these 12 states, a &ldquo;no&rdquo; at the state level tells you nothing. Check the local permitting authority before closing (<a href="{EPA_FAQ_URL}" target="_blank" rel="noopener noreferrer">EPA FAQ on local septic authorities</a>).</div>
 {verified_line()}
+<div class="tbl-wrap">
 <table>
- <thead><tr><th>State</th><th>Where the rule lives</th></tr></thead>
+ <thead><tr><th scope="col">State</th><th scope="col">Where the rule lives</th></tr></thead>
  <tbody>{lo_rows}</tbody>
 </table>
+</div>
 {questions_box("your local septic authority")}
 <p>The state-specific phone-call question scripts for each of these 12 jurisdictions are included in the <a href="/matrix/">$79 50-State Compliance Matrix</a> (Sheet 7: Local Overlay).</p>
 """
     write_file("inspection/local-overlay/index.html", render_page(
         "Local Overlay States: Where Counties and Towns Require Septic Inspections",
         "12 US states with no statewide mandate where county or township ordinances require a septic inspection at sale. Verified " + VERIFIED_ON + ".",
-        "/inspection/local-overlay/", lo_body
+        "/inspection/local-overlay/", lo_body,
+        breadcrumbs=[("Home", "/"), ("50-State Inspection Rules", "/inspection/"), ("Local Overlay States", "/inspection/local-overlay/")]
     ))
 
     d_rows = "".join(
@@ -1140,15 +1329,18 @@ def build_wave1():
 <h1>50-State Septic Seller Disclosure Forms</h1>
 <div class="sub">A disclosure form is not an inspection. Twenty-one states require only seller disclosure at the state level.</div>
 {verified_line()}
+<div class="tbl-wrap">
 <table>
- <thead><tr><th>State</th><th>Disclosure form / rule</th></tr></thead>
+ <thead><tr><th scope="col">State</th><th scope="col">Disclosure form / rule</th></tr></thead>
  <tbody>{d_rows}</tbody>
 </table>
+</div>
 """
     write_file("inspection/disclosure-forms/index.html", render_page(
         "50-State Septic Seller Disclosure Forms (Not Inspections)",
         "Statutory seller disclosure forms and rules for septic systems across all 50 US states. Verified " + VERIFIED_ON + ".",
-        "/inspection/disclosure-forms/", disc_body
+        "/inspection/disclosure-forms/", disc_body,
+        breadcrumbs=[("Home", "/"), ("50-State Inspection Rules", "/inspection/"), ("Disclosure Forms", "/inspection/disclosure-forms/")]
     ))
 
 # ============================================================ 6. FINANCIAL ASSISTANCE
@@ -1174,7 +1366,8 @@ def build_finance():
     write_file("financial-assistance/index.html", render_page(
         "Septic Financial Assistance: Grants & Loans in WA, NY, MN, MO",
         "Primary-source verified septic replacement grants and low-interest loans in Washington, New York, Minnesota, and Missouri. Verified " + VERIFIED_ON + ".",
-        "/financial-assistance/", hub_body
+        "/financial-assistance/", hub_body,
+        breadcrumbs=[("Home", "/"), ("Financial Assistance", "/financial-assistance/")]
     ))
 
     order_body = f"""
@@ -1217,7 +1410,8 @@ def build_finance():
     write_file("financial-assistance/apply-in-this-order/index.html", render_page(
         "Septic Grant Application Order: Do Not Call the Contractor First",
         "Exact step-by-step application order for septic grants and loans in NY, WA, MN, and MO to avoid automatic disqualification. Verified " + VERIFIED_ON + ".",
-        "/financial-assistance/apply-in-this-order/", order_body
+        "/financial-assistance/apply-in-this-order/", order_body,
+        breadcrumbs=[("Home", "/"), ("Financial Assistance", "/financial-assistance/"), ("Apply in This Order", "/financial-assistance/apply-in-this-order/")]
     ))
 
     for code, slug, name, summary in fin_states:
@@ -1231,21 +1425,24 @@ def build_finance():
         )
         mo_warn = f'<div class="warn-c">{conf_badge("C", short=True)} <b>Income ceiling conflict:</b> H2Ozarks page lists $70,702 while two local papers (Dec 2026) report $53,691.75 (100% tier) / $71,589 (80% tier). Call H2Ozarks at 417-249-1031 before quoting.</div>' if code == "MO" else ""
         st_body = f"""
-<div class="kicker"><a href="/financial-assistance/">Financial Assistance</a> &rsaquo; {name}</div>
+<div class="kicker">Financial Assistance &middot; {code}</div>
 <h1>{name} Septic Replacement Grants &amp; Loans ({YEAR})</h1>
 <div class="sub">{esc(summary)}</div>
 {verified_line()}
 {mo_warn}
+<div class="tbl-wrap">
 <table>
- <thead><tr><th>Programme</th><th>Max USD</th><th>Status</th><th>Confidence</th></tr></thead>
+ <thead><tr><th scope="col">Programme</th><th scope="col">Max USD</th><th scope="col">Status</th><th scope="col">Confidence</th></tr></thead>
  <tbody>{rows}</tbody>
 </table>
+</div>
 <p>See <a href="/financial-assistance/apply-in-this-order/">Apply in this order</a> and the <a href="/financial-matrix/">$49 Financial Assistance Matrix</a> for all 20 programmes across WA, NY, MN, and MO.</p>
 """
         write_file(f"financial-assistance/{slug}/index.html", render_page(
             f"{name} Septic Grants & Loans ({YEAR})",
             f"{name} septic replacement grants and low-interest loans. {summary} Verified {VERIFIED_ON}.",
-            f"/financial-assistance/{slug}/", st_body
+            f"/financial-assistance/{slug}/", st_body,
+            breadcrumbs=[("Home", "/"), ("Financial Assistance", "/financial-assistance/"), (name, f"/financial-assistance/{slug}/")]
         ))
 
 # ============================================================ 7. PRODUCT PAGES
@@ -1288,17 +1485,19 @@ def build_products():
 
 <h2>Sample row preview (1 of 14 primary-verified states: Massachusetts)</h2>
 <p>Every DEEP state row carries statute citations, trigger windows, validity rules, explicit inspector disqualifications, fees, failure consequences, and primary source URLs:</p>
+<div class="tbl-wrap">
 <table class="sum-tbl">
  <tbody>
-  <tr><th>State / Depth</th><td><b>MA (Massachusetts)</b> &middot; DEEP &middot; {conf_badge("A")}</td></tr>
-  <tr><th>Citation</th><td>{esc(ma["citation"])}</td></tr>
-  <tr><th>Trigger window</th><td>{esc(ma["triggerWindow"])}</td></tr>
-  <tr><th>Validity</th><td>{esc(ma["validity"])}</td></tr>
-  <tr><th>Who may inspect</th><td>{esc(ma["whoMayInspect"])}</td></tr>
-  <tr><th>Typical fee</th><td>{esc(ma["typicalFee"])}</td></tr>
-  <tr><th>If it fails</th><td>{esc(ma["ifItFails"])}</td></tr>
+  <tr><th scope="row">State / Depth</th><td><b>MA (Massachusetts)</b> &middot; DEEP &middot; {conf_badge("A")}</td></tr>
+  <tr><th scope="row">Citation</th><td>{esc(ma["citation"])}</td></tr>
+  <tr><th scope="row">Trigger window</th><td>{esc(ma["triggerWindow"])}</td></tr>
+  <tr><th scope="row">Validity</th><td>{esc(ma["validity"])}</td></tr>
+  <tr><th scope="row">Who may inspect</th><td>{esc(ma["whoMayInspect"])}</td></tr>
+  <tr><th scope="row">Typical fee</th><td>{esc(ma["typicalFee"])}</td></tr>
+  <tr><th scope="row">If it fails</th><td>{esc(ma["ifItFails"])}</td></tr>
  </tbody>
 </table>
+</div>
 
 <h2>Verification boundary (read before buying)</h2>
 <ul>
@@ -1334,10 +1533,37 @@ def build_products():
  <li><strong>Licence:</strong> Personal and internal company use permitted. Redistribution or resale prohibited.</li>
 </ul>
 """
+    matrix_schemas = [
+        {
+            "@type": "Product",
+            "name": "50-State Point-of-Sale Septic Inspection Matrix",
+            "description": "10-sheet Excel workbook + CSV covering all 50 US states across 7 compliance buckets, 14 primary-verified states, inspector licensing, and 8 source conflicts.",
+            "sku": "SEPTIC-MATRIX-A",
+            "brand": {"@type": "Brand", "name": "Septic Compliance"},
+            "offers": {
+                "@type": "Offer",
+                "price": "79.00",
+                "priceCurrency": "USD",
+                "availability": "https://schema.org/InStock",
+                "url": GUMROAD_A
+            }
+        },
+        {
+            "@type": "Dataset",
+            "name": "50-State Point-of-Sale Septic Inspection Matrix",
+            "description": "Structured 50-state septic transfer inspection compliance dataset.",
+            "version": META["version"],
+            "dateModified": VERIFIED_ON,
+            "spatialCoverage": "United States",
+            "creator": {"@id": SITE_URL + "/#organization"}
+        }
+    ]
     write_file("matrix/index.html", render_page(
         "50-State Septic Inspection Matrix — 50 states, 10 sheets",
         "A $79 spreadsheet, or a blown closing. 50 states classified, 14 deep-dived to primary statutes, 10 Excel sheets + CSV. Verified " + VERIFIED_ON + ".",
-        "/matrix/", matrix_body, include_cta=False
+        "/matrix/", matrix_body, include_cta=False,
+        breadcrumbs=[("Home", "/"), ("50-State Matrix ($79)", "/matrix/")],
+        extra_schemas=matrix_schemas
     ))
 
     fin_matrix_body = f"""
@@ -1353,10 +1579,26 @@ def build_products():
 <h2>Refund policy &amp; licence</h2>
 <p>Full refund with no time limit if a verified figure is wrong. Internal company use permitted; redistribution prohibited.</p>
 """
+    fin_schemas = [{
+        "@type": "Product",
+        "name": "Septic Financial Assistance Matrix (WA / NY / MN / MO)",
+        "description": "4-sheet Excel workbook covering 20 septic grant and low-interest loan programmes across WA, NY, MN, and MO with exact application order.",
+        "sku": "SEPTIC-MATRIX-B",
+        "brand": {"@type": "Brand", "name": "Septic Compliance"},
+        "offers": {
+            "@type": "Offer",
+            "price": "49.00",
+            "priceCurrency": "USD",
+            "availability": "https://schema.org/InStock",
+            "url": GUMROAD_B
+        }
+    }]
     write_file("financial-matrix/index.html", render_page(
         "Septic Financial Assistance Matrix (WA, NY, MN, MO) — $49",
         "20 verified septic grant and loan programmes across WA, NY, MN, and MO with exact application order. Verified " + VERIFIED_ON + ".",
-        "/financial-matrix/", fin_matrix_body, include_cta=False
+        "/financial-matrix/", fin_matrix_body, include_cta=False,
+        breadcrumbs=[("Home", "/"), ("Financial Matrix ($49)", "/financial-matrix/")],
+        extra_schemas=fin_schemas
     ))
 
     bundle_body = f"""
@@ -1373,10 +1615,26 @@ def build_products():
  <p><a class="btn" href="{esc(GUMROAD_BUNDLE)}" target="_blank" rel="noopener noreferrer">Buy Bundle ($99) &rarr;</a></p>
 </div>
 """
+    bundle_schemas = [{
+        "@type": "Product",
+        "name": "Septic Compliance Bundle (Inspection + Financial Assistance)",
+        "description": "Bundle of the 50-State Point-of-Sale Septic Inspection Matrix ($79) and the Septic Financial Assistance Matrix ($49).",
+        "sku": "SEPTIC-BUNDLE-AB",
+        "brand": {"@type": "Brand", "name": "Septic Compliance"},
+        "offers": {
+            "@type": "Offer",
+            "price": "99.00",
+            "priceCurrency": "USD",
+            "availability": "https://schema.org/InStock",
+            "url": GUMROAD_BUNDLE
+        }
+    }]
     write_file("bundle/index.html", render_page(
         "Septic Compliance Bundle — Inspection Matrix + Financial Matrix ($99)",
         "Get both the 50-State Septic Inspection Matrix ($79) and the Financial Assistance Matrix ($49) for $99. Verified " + VERIFIED_ON + ".",
-        "/bundle/", bundle_body, include_cta=False
+        "/bundle/", bundle_body, include_cta=False,
+        breadcrumbs=[("Home", "/"), ("Bundle ($99)", "/bundle/")],
+        extra_schemas=bundle_schemas
     ))
 
 # ============================================================ 8. TRUST PAGES
@@ -1391,7 +1649,8 @@ def build_trust_pages():
     write_file("about/index.html", render_page(
         "About Septic Compliance",
         "Statute-verified point-of-sale septic inspection rules and financial assistance data for US real estate and septic professionals.",
-        "/about/", about_body
+        "/about/", about_body,
+        breadcrumbs=[("Home", "/"), ("About", "/about/")]
     ))
 
     meth_body = f"""
@@ -1399,21 +1658,24 @@ def build_trust_pages():
 <h1>Verification &amp; Confidence Grading</h1>
 {verified_line()}
 <p>Every state row carries an explicit confidence grade displayed consistently across the home page, directory, lookup tool, state pages, and paid workbooks. We do not invent fees, deadlines, or licence names where we have not read the primary text.</p>
+<div class="tbl-wrap">
 <table>
- <thead><tr><th>Grade</th><th>Definition</th><th>Count</th></tr></thead>
+ <thead><tr><th scope="col">Grade</th><th scope="col">Definition</th><th scope="col">Count</th></tr></thead>
  <tbody>
   <tr><td>{conf_badge("A")}</td><td>{esc(META["confidenceScale"]["A"])}</td><td>{META["counts"]["confidence"]["A"]}</td></tr>
   <tr><td>{conf_badge("B")}</td><td>{esc(META["confidenceScale"]["B"])}</td><td>{META["counts"]["confidence"]["B"]}</td></tr>
   <tr><td>{conf_badge("C")}</td><td>{esc(META["confidenceScale"]["C"])}</td><td>{META["counts"]["confidence"]["C"]}</td></tr>
  </tbody>
 </table>
+</div>
 <h2>Quarterly review &amp; archive protocol</h2>
 <p>All pages and workbooks are reviewed every 90 days. Every page displays its verification date and next scheduled review date. When a workbook is updated, it is released under a new dated filename while prior versions remain archived for reference.</p>
 """
     write_file("methodology/index.html", render_page(
         "Methodology & Confidence Grading — Septic Compliance",
         "How we verify septic inspection statutes and assign Confidence A, B, and C grades across all 50 US states.",
-        "/methodology/", meth_body
+        "/methodology/", meth_body,
+        breadcrumbs=[("Home", "/"), ("Methodology", "/methodology/")]
     ))
 
     conflict_rows = "".join(
@@ -1437,39 +1699,116 @@ def build_trust_pages():
 </ul>
 
 <h2>Published corrections &amp; change log</h2>
+<div class="tbl-wrap">
 <table>
- <thead><tr><th>Date</th><th>Page</th><th>What we said</th><th>What is correct</th><th>Source</th></tr></thead>
+ <thead><tr><th scope="col">Date</th><th scope="col">Page</th><th scope="col">What we said</th><th scope="col">What is correct</th><th scope="col">Source</th></tr></thead>
  <tbody>
   {changelog_rows}
   <tr><td>{VERIFIED_ON}</td><td>Initial release</td><td>Edition {META["version"]} published</td><td>50 states classified; 14 deep-dived</td><td>Primary statutes &amp; agency pages</td></tr>
  </tbody>
 </table>
+</div>
 
 <h2>Open source conflicts (Verify First)</h2>
 <p>These {len(CONFLICTS)} items have conflicting published sources. We list them openly rather than guessing:</p>
+<div class="tbl-wrap">
 <table>
- <thead><tr><th>State</th><th>Field</th><th>Source A</th><th>Source B</th></tr></thead>
+ <thead><tr><th scope="col">State</th><th scope="col">Field</th><th scope="col">Source A</th><th scope="col">Source B</th></tr></thead>
  <tbody>{conflict_rows}</tbody>
 </table>
+</div>
 """
     write_file("corrections/index.html", render_page(
         "Corrections Log & $20 Accuracy Bounty — Septic Compliance",
         "Public corrections log, turnaround SLA, version archive policy, and open source conflicts for Septic Compliance.",
-        "/corrections/", corr_body
+        "/corrections/", corr_body,
+        breadcrumbs=[("Home", "/"), ("Corrections Log", "/corrections/")]
     ))
 
     not_found = """<h1>Page not found</h1><p>Use the <a href="/inspection/lookup/">50-State Lookup Tool</a> or browse <a href="/inspection/">all 50 states</a>.</p>"""
-    write_file("404.html", render_page("Page Not Found — Septic Compliance", "Page not found.", "/404.html", not_found))
+    write_file("404.html", render_page(
+        "Page Not Found — Septic Compliance",
+        "Page not found.",
+        "/404.html", not_found,
+        robots="noindex, follow",
+        page_type="WebPage"
+    ))
 
-# ============================================================ 9. SITEMAP, ROBOTS, HEADERS
+# ============================================================ 9. INFRASTRUCTURE (SITEMAP, ROBOTS, HEADERS, REDIRECTS, LLMS.TXT)
 def build_infra():
-    urls_xml = "\n".join(
-        f"  <url><loc>{esc(SITE_URL + u)}</loc><lastmod>{VERIFIED_ON}</lastmod></url>"
-        for u in sorted(set(ALL_URLS))
+    # Sitemap with priority hints
+    url_lines = []
+    for u in sorted(set(ALL_URLS)):
+        prio = "1.0" if u == "/" else ("0.9" if u in ("/inspection/lookup/", "/inspection/", "/matrix/", "/inspection/florida-prohibited/", "/inspection/virginia-hb2671/", "/inspection/new-jersey-protocol/", "/inspection/pennsylvania-local/", "/inspection/who-can-inspect/", "/inspection/lender-overlay/") else "0.7")
+        url_lines.append(f"  <url><loc>{esc(SITE_URL + u)}</loc><lastmod>{VERIFIED_ON}</lastmod><priority>{prio}</priority></url>")
+    write_file("sitemap.xml", f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "\n".join(url_lines) + "\n</urlset>\n")
+
+    write_file("robots.txt", f"User-agent: *\nAllow: /\n\nSitemap: {SITE_URL}/sitemap.xml\n")
+
+    # Security + caching + language headers for Cloudflare Pages
+    headers_txt = """/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Content-Language: en-US
+  Cache-Control: public, max-age=3600, must-revalidate
+
+/sitemap.xml
+  Content-Type: application/xml; charset=utf-8
+  Cache-Control: public, max-age=3600
+
+/llms.txt
+  Content-Type: text/plain; charset=utf-8
+  Cache-Control: public, max-age=3600
+"""
+    write_file("_headers", headers_txt)
+
+    # Static fallback redirect rule for Cloudflare Pages
+    redirects_txt = f"https://septic-compliance.pages.dev/* {SITE_URL}/:splat 301\n"
+    write_file("_redirects", redirects_txt)
+
+    # GEO / AI Search llms.txt
+    deep_states = [r for r in INSPECTION if r["depth"] == "DEEP"]
+    deep_md = "\n".join(
+        f"- [{r['stateName']} ({r['state']})]({SITE_URL}/inspection/{r['slug']}/): {r['classLabel']} — {r['citation']} (Confidence {r['confidence']})"
+        for r in deep_states
     )
-    write_file("sitemap.xml", f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{urls_xml}\n</urlset>\n')
-    write_file("robots.txt", f"User-agent: *\nAllow: /\nSitemap: {SITE_URL}/sitemap.xml\n")
-    write_file("_headers", "/*\n  X-Content-Type-Options: nosniff\n  X-Frame-Options: DENY\n  Referrer-Policy: strict-origin-when-cross-origin\n")
+    llms_txt = f"""# Septic Compliance
+
+> Statute-verified US point-of-sale septic inspection rules and financial assistance programmes. Last verified {VERIFIED_ON}; next scheduled review {NEXT_REVIEW}.
+
+## Scope & Methodology
+- 50 US states classified across 7 regulatory buckets: Statewide mandatory (5), Effective 2027-02-01 (1: WA), Cesspool only (1: RI), Local overlay (11), Disclosure only (21), No state requirement (10), and Local mandates prohibited (1: FL).
+- 14 states are primary-source verified (DEEP); 36 states are classification-grade from secondary compilations and explicitly labeled.
+- Federal loan rules (FHA, VA, USDA) are separated into program baseline, state/local law, appraiser site findings, and lender overlays rather than stated as blanket mandates.
+
+## Core Pages
+- [Home]({SITE_URL}/): Overview and 50-state index
+- [50-State Lookup Tool]({SITE_URL}/inspection/lookup/): Interactive state + transaction + financing checklist
+- [All 50 States Directory]({SITE_URL}/inspection/): Full 50-state table with verification levels
+- [Who Can Inspect]({SITE_URL}/inspection/who-can-inspect/): Licence requirements and where home inspectors are legally invalid
+- [How Long Valid]({SITE_URL}/inspection/how-long-valid/): Report validity windows
+- [Lender & Appraiser Rules]({SITE_URL}/inspection/lender-overlay/): FHA (HUD 2025-18), VA (May 2026 MPR), USDA RD Part 4, Conventional, Cash, Refinance
+- [Local Overlay States]({SITE_URL}/inspection/local-overlay/): 12 states where counties or towns decide
+- [50-State Disclosure Forms]({SITE_URL}/inspection/disclosure-forms/): Statutory seller disclosures
+- [Financial Assistance]({SITE_URL}/financial-assistance/): Grants and low-interest loans in WA, NY, MN, and MO
+- [Corrections Log]({SITE_URL}/corrections/): Public changelog, open source conflicts, and $20 accuracy bounty
+
+## Four High-Error States (Primary Statute Corrections)
+- [Florida Prohibited]({SITE_URL}/inspection/florida-prohibited/): s.381.0065(4)(x) F.S. (ch.2026-62) prohibits local point-of-sale mandates
+- [Virginia HB 2671]({SITE_URL}/inspection/virginia-hb2671/): Sets minimum standards for requested inspections; does not mandate one
+- [New Jersey Protocol]({SITE_URL}/inspection/new-jersey-protocol/): N.J.A.C. 7:9A-12.6 sets protocol only; no state mandate or inspector licence
+- [Pennsylvania Act 537]({SITE_URL}/inspection/pennsylvania-local/): Enforced locally by townships/boroughs; no statewide trigger
+
+## Primary-Verified States (14 DEEP States)
+{deep_md}
+
+## Data Products
+- [50-State Inspection Matrix ($79)]({SITE_URL}/matrix/)
+- [Septic Financial Assistance Matrix ($49)]({SITE_URL}/financial-matrix/)
+- [Compliance Bundle ($99)]({SITE_URL}/bundle/)
+"""
+    write_file("llms.txt", llms_txt)
 
 def main():
     os.makedirs(DIST_DIR, exist_ok=True)
@@ -1482,7 +1821,7 @@ def main():
     build_products()
     build_trust_pages()
     build_infra()
-    print(f"Built {len(set(ALL_URLS))} pages into {DIST_DIR}")
+    print(f"Built {len(set(ALL_URLS))} pages into {DIST_DIR} (SITE_URL={SITE_URL})")
 
 if __name__ == "__main__":
     main()

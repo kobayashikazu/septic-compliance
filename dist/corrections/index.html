@@ -1,14 +1,28 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-US">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Corrections Log &amp; $20 Accuracy Bounty — Septic Compliance</title>
 <meta name="description" content="Public corrections log, turnaround SLA, version archive policy, and open source conflicts for Septic Compliance.">
-<link rel="canonical" href="https://septic-compliance.pages.dev/corrections/">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+<meta name="theme-color" content="#1F3350">
+<link rel="canonical" href="https://septic-compliance.webmaster-kazu.com/corrections/">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231F3350'/%3E%3Ctext x='16' y='22' font-family='sans-serif' font-size='16' font-weight='800' fill='%23fff' text-anchor='middle'%3ESC%3C/text%3E%3C/svg%3E">
+<meta property="og:site_name" content="Septic Compliance">
+<meta property="og:locale" content="en_US">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Corrections Log &amp; $20 Accuracy Bounty — Septic Compliance">
+<meta property="og:description" content="Public corrections log, turnaround SLA, version archive policy, and open source conflicts for Septic Compliance.">
+<meta property="og:url" content="https://septic-compliance.webmaster-kazu.com/corrections/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Corrections Log &amp; $20 Accuracy Bounty — Septic Compliance">
+<meta name="twitter:description" content="Public corrections log, turnaround SLA, version archive policy, and open source conflicts for Septic Compliance.">
 <style>:root{--navy:#1F3350;--teal:#0E7C86;--ink:#0F172A;--mute:#64748B;--line:#E2E8F0;--bg:#F8FAFC;--amber:#B45309;--red:#991B1B;--green:#166534}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.55}
+.skip{position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden}
+.skip:focus{position:static;width:auto;height:auto;display:inline-block;padding:8px 14px;background:var(--teal);color:#fff;font-weight:700}
 a{color:var(--teal);text-decoration:none}
 a:hover{text-decoration:underline}
 .topbar{background:var(--navy);color:#fff;padding:12px 18px}
@@ -21,18 +35,25 @@ a:hover{text-decoration:underline}
 .nav a.nav-cta{background:var(--teal);color:#fff;padding:4px 10px;border-radius:6px}
 .wrap{max-width:760px;margin:0 auto;padding:24px 18px 60px}
 .wrap.wide{max-width:920px}
+.breadcrumb{font-size:12.5px;color:var(--mute);margin-bottom:8px}
+.breadcrumb a{color:var(--mute)}
+.breadcrumb a:hover{color:var(--teal)}
 .kicker{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--teal);font-weight:700}
 h1{font-size:28px;line-height:1.2;margin:6px 0 10px;letter-spacing:-.02em;color:var(--ink)}
 h2{font-size:19px;line-height:1.3;margin:28px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line);color:var(--navy)}
 h3{font-size:15.5px;margin:18px 0 6px;color:var(--ink)}
 .sub{color:var(--mute);font-size:14.5px;margin-bottom:16px}
 .meta-line{font-size:12.5px;color:var(--mute);margin-bottom:18px}
+.toc{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px 16px;margin:0 0 18px;font-size:13px}
+.toc b{color:var(--navy);display:block;margin-bottom:4px;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase}
+.toc-links{display:flex;gap:12px;flex-wrap:wrap}
 .card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:20px;margin-bottom:18px;box-shadow:0 1px 2px rgba(15,23,42,.05)}
 .verdict{border-radius:10px;padding:22px;color:#fff;margin-bottom:18px}
 .vl{font-size:11px;letter-spacing:.12em;text-transform:uppercase;opacity:.72;font-weight:700;margin-bottom:4px}
 .v{font-size:56px;font-weight:800;letter-spacing:-.04em;line-height:1}
 .vs{font-size:15px;opacity:.93;margin-top:6px}
-table{width:100%;border-collapse:collapse;font-size:13.5px;margin:12px 0;background:#fff}
+.tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:12px 0}
+table{width:100%;border-collapse:collapse;font-size:13.5px;background:#fff}
 th{text-align:left;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);border-bottom:2px solid var(--line);padding:8px}
 td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
 .sum-tbl th{width:185px;background:#F8FAFC;color:var(--mute);border-bottom:1px solid var(--line)}
@@ -73,10 +94,11 @@ footer{border-top:1px solid var(--line);margin-top:36px;padding:20px 18px 40px;f
 .footer-links{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:10px}
 @media(max-width:600px){h1{font-size:23px}.v{font-size:44px}.sum-tbl th{width:130px}}</style>
 
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Article", "headline": "Corrections Log & $20 Accuracy Bounty — Septic Compliance", "datePublished": "2026-12-18", "dateModified": "2026-12-18", "mainEntityOfPage": "https://septic-compliance.pages.dev/corrections/", "author": {"@type": "Organization", "name": "Septic Compliance"}, "publisher": {"@type": "Organization", "name": "Septic Compliance"}}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Organization", "@id": "https://septic-compliance.webmaster-kazu.com/#organization", "name": "Septic Compliance", "url": "https://septic-compliance.webmaster-kazu.com/", "description": "Statute-verified point-of-sale septic inspection rules and financial assistance data for US real estate, title, and septic professionals."}, {"@type": "WebSite", "@id": "https://septic-compliance.webmaster-kazu.com/#website", "name": "Septic Compliance", "url": "https://septic-compliance.webmaster-kazu.com/", "publisher": {"@id": "https://septic-compliance.webmaster-kazu.com/#organization"}, "inLanguage": "en-US"}, {"@type": "Article", "headline": "Corrections Log & $20 Accuracy Bounty — Septic Compliance", "name": "Corrections Log & $20 Accuracy Bounty — Septic Compliance", "description": "Public corrections log, turnaround SLA, version archive policy, and open source conflicts for Septic Compliance.", "url": "https://septic-compliance.webmaster-kazu.com/corrections/", "datePublished": "2026-12-18", "dateModified": "2026-12-18", "inLanguage": "en-US", "isPartOf": {"@id": "https://septic-compliance.webmaster-kazu.com/#website"}, "mainEntityOfPage": "https://septic-compliance.webmaster-kazu.com/corrections/", "author": {"@id": "https://septic-compliance.webmaster-kazu.com/#organization"}, "publisher": {"@id": "https://septic-compliance.webmaster-kazu.com/#organization"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://septic-compliance.webmaster-kazu.com/"}, {"@type": "ListItem", "position": 2, "name": "Corrections Log", "item": "https://septic-compliance.webmaster-kazu.com/corrections/"}]}]}</script>
 </head>
 <body>
-<div class="topbar">
+<a class="skip" href="#main-content">Skip to main content</a>
+<header class="topbar">
  <div class="topbar-in">
   <a class="brand" href="/">Septic Compliance</a>
   <nav class="nav" aria-label="Primary">
@@ -88,8 +110,10 @@ footer{border-top:1px solid var(--line);margin-top:36px;padding:20px 18px 40px;f
    <a class="nav-cta" href="/matrix/">Matrix ($79)</a>
   </nav>
  </div>
-</div>
-<main class="wrap">
+</header>
+<main id="main-content" class="wrap">
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a> &rsaquo; <span aria-current="page">Corrections Log</span></nav>
+<article>
 
 <div class="kicker">Corrections Log &amp; Bounty</div>
 <h1>Corrections Log</h1>
@@ -103,21 +127,26 @@ footer{border-top:1px solid var(--line);margin-top:36px;padding:20px 18px 40px;f
 </ul>
 
 <h2>Published corrections &amp; change log</h2>
+<div class="tbl-wrap">
 <table>
- <thead><tr><th>Date</th><th>Page</th><th>What we said</th><th>What is correct</th><th>Source</th></tr></thead>
+ <thead><tr><th scope="col">Date</th><th scope="col">Page</th><th scope="col">What we said</th><th scope="col">What is correct</th><th scope="col">Source</th></tr></thead>
  <tbody>
   <tr><td>2026-12-18</td><td>/inspection/lender-overlay/ &amp; all state pages</td><td>Listed FHA, VA, and USDA loans as &#x27;Required in practice&#x27; as a blanket rule.</td><td>Separated program baseline, state/local law, appraiser triggers, and lender overlays based on HUD Mortgagee Letter 2025-18, USDA RD Lender Training Part 4, and VA Appraiser/MPR guidance (May 2026 update).</td><td>HUD / USDA / VA official publications</td></tr><tr><td>2026-12-18</td><td>/inspection/florida-prohibited/ &amp; /inspection/florida/</td><td>Cited s.381.0065(4)(x) F.S. while linking only practitioner blogs in Sources.</td><td>Added direct links to official Florida Statutes §381.0065 and §381.00651 alongside statutory claims, and separated primary statutes from secondary practitioner references.</td><td>Florida Legislature Official Statutes</td></tr><tr><td>2026-12-18</td><td>/inspection/lookup/ &amp; all state pages</td><td>Lookup defaulted to Massachusetts on load; state pages did not separate legal mandates from buyer due diligence.</td><td>Set lookup default to unselected state with transaction &amp; financing workflow; added distinct &#x27;Buyer due diligence (separate from legal mandates)&#x27; section citing EPA Homebuyer&#x27;s Guide.</td><td>US EPA Septic Guidance</td></tr>
   <tr><td>2026-12-18</td><td>Initial release</td><td>Edition 2026-12 published</td><td>50 states classified; 14 deep-dived</td><td>Primary statutes &amp; agency pages</td></tr>
  </tbody>
 </table>
+</div>
 
 <h2>Open source conflicts (Verify First)</h2>
 <p>These 8 items have conflicting published sources. We list them openly rather than guessing:</p>
+<div class="tbl-wrap">
 <table>
- <thead><tr><th>State</th><th>Field</th><th>Source A</th><th>Source B</th></tr></thead>
+ <thead><tr><th scope="col">State</th><th scope="col">Field</th><th scope="col">Source A</th><th scope="col">Source B</th></tr></thead>
  <tbody><tr><td><b>MD</b></td><td>Statewide POS requirement</td><td>&#x27;Seller disclosure only&#x27; (50-state table)</td><td>&#x27;Required in some counties, not uniform statewide&#x27; (DE comparison)</td></tr><tr><td><b>NY</b></td><td>County count / Suffolk</td><td>&#x27;12 of 62 counties&#x27; including Suffolk</td><td>Suffolk County materials show no county-wide POS rule</td></tr><tr><td><b>PA</b></td><td>Statewide mandatory?</td><td>Listed as statewide mandatory in several tables</td><td>Act 537 is enforced locally; no statewide trigger</td></tr><tr><td><b>NJ</b></td><td>Statewide mandatory?</td><td>Listed as mandatory in several tables</td><td>NJDEP: no mandate, no inspector licence; protocol only</td></tr><tr><td><b>VA</b></td><td>Did HB 2671 mandate it?</td><td>&#x27;Mandatory with no exceptions&#x27; in several articles</td><td>Statute defines an inspection as one that is REQUESTED</td></tr><tr><td><b>MA</b></td><td>When does 2 years extend to 3?</td><td>&#x27;Valid 3 years if pumped annually&#x27;</td><td>Extends only where the report itself carries the pumping records</td></tr><tr><td><b>DE</b></td><td>Class H report validity</td><td>1 year for most residential systems</td><td>DNREC sets a validity period that has been amended</td></tr><tr><td><b>MO</b></td><td>H2Ozarks income ceiling</td><td>$70,702 (organisation page, 2026-12-04)</td><td>$53,691.75 (100% tier) / $71,589 (80% tier) per two local papers</td></tr></tbody>
 </table>
+</div>
 
+</article>
 <div class="cp">
  <div>
   <div class="t">The 50-State Compliance Matrix &mdash; 10 sheets</div>
@@ -141,6 +170,7 @@ footer{border-top:1px solid var(--line);margin-top:36px;padding:20px 18px 40px;f
    <a href="/matrix/">50-State Matrix ($79)</a>
    <a href="/financial-matrix/">Financial Matrix ($49)</a>
    <a href="/bundle/">Bundle ($99)</a>
+   <a href="/llms.txt">llms.txt</a>
   </div>
   <p>This is general information, not legal advice. Statutes, ordinances and county programmes change, and county programmes change faster than state ones. Confirm with the authority named on this page before you rely on it in a transaction. Page last verified <time datetime="2026-12-18">2026-12-18</time> &middot; Next review 2027-03-18.</p>
  </div>

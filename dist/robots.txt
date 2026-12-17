@@ -1,3 +1,4 @@
 User-agent: *
 Allow: /
-Sitemap: https://septic-compliance.pages.dev/sitemap.xml
+
+Sitemap: https://septic-compliance.webmaster-kazu.com/sitemap.xml

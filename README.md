@@ -1,42 +1,27 @@
 # Septic Compliance Media (Cloudflare Pages Ready)
 
-Static HTML site generator (`build_site.py`) and pre-built `dist/` output for **Septic Compliance**.
-Zero external dependencies (Python 3 standard library only). External CSS, fonts, JS, and images = 0.
+Static HTML site generator (`build_site.py`), Cloudflare Pages redirect middleware (`functions/_middleware.js`), and pre-built `dist/` output for **Septic Compliance**.
+Canonical domain: `https://septic-compliance.webmaster-kazu.com`
 
-## Quick Deploy to Cloudflare Pages (Free Tier)
-
-### 1. Push to GitHub
+## 1. Push to GitHub
 ```bash
-git init
 git add .
-git commit -m "Initial commit: Septic Compliance static site"
-git branch -M main
-git remote add origin https://github.com/<YOUR_USER>/<YOUR_REPO>.git
-git push -u origin main
+git commit -m "US SEO best practices + custom domain redirect to septic-compliance.webmaster-kazu.com"
+git push
 ```
 
-### 2. Connect in Cloudflare Pages
-1. Open Cloudflare Dashboard → **Workers & Pages** → **Create** → **Pages** → **Connect to Git**.
-2. Select your GitHub repository.
-3. Configure Build Settings (choose either option):
-   - **Option A (Auto-build on push — recommended):**
-     - Framework preset: `None`
-     - Build command: `python3 build_site.py`
-     - Build output directory: `dist`
-   - **Option B (Instant deploy using pre-built `dist/`):**
-     - Framework preset: `None`
-     - Build command: *(leave blank)*
-     - Build output directory: `dist`
+## 2. Cloudflare Pages Setup (Free Tier)
+1. **Custom Domain**: Cloudflare Pages → Project → **Custom domains** → Add `septic-compliance.webmaster-kazu.com`.
+2. **Build Settings**:
+   - Framework preset: `None`
+   - Build command: `python3 build_site.py` (or leave blank to deploy pre-built `dist/`)
+   - Build output directory: `dist`
+3. **Automatic 301 Redirect (`pages.dev` → custom domain)**:
+   - `functions/_middleware.js` automatically issues a **301 Moved Permanently** redirect from `https://septic-compliance.pages.dev/*` to `https://septic-compliance.webmaster-kazu.com/*` (preserving path and query parameters).
+   - Preview URLs (`*.septic-compliance.pages.dev`) remain accessible for testing with `X-Robots-Tag: noindex, nofollow`.
+   - `dist/_redirects` is also included as a static fallback.
 
-### 3. Environment Variables (Optional, for Option A)
-Set these in Cloudflare Pages → Settings → Environment variables to inject your live URLs automatically:
-- `SITE_URL` — e.g. `https://yourdomain.com`
-- `GUMROAD_A` — Gumroad checkout URL for SKU A ($79)
-- `GUMROAD_B` — Gumroad checkout URL for SKU B ($49)
-- `GUMROAD_BUNDLE` — Gumroad checkout URL for Bundle ($99)
-- `CORRECTIONS_EMAIL` — e.g. `corrections@yourdomain.com`
-
-## Quarterly Data Update
-1. Update `septic-data.json` (update `meta.verifiedOn` and `meta.version`).
-2. Run `python3 build_site.py`.
-3. `git add . && git commit -m "Quarterly update" && git push`.
+## 3. Environment Variables (Optional)
+- `SITE_URL` (default: `https://septic-compliance.webmaster-kazu.com`)
+- `GUMROAD_A` / `GUMROAD_B` / `GUMROAD_BUNDLE` (pre-configured with live Gumroad URLs)
+- `CORRECTIONS_EMAIL`

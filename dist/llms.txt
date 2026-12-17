@@ -1,0 +1,47 @@
+# Septic Compliance
+
+> Statute-verified US point-of-sale septic inspection rules and financial assistance programmes. Last verified 2026-12-18; next scheduled review 2027-03-18.
+
+## Scope & Methodology
+- 50 US states classified across 7 regulatory buckets: Statewide mandatory (5), Effective 2027-02-01 (1: WA), Cesspool only (1: RI), Local overlay (11), Disclosure only (21), No state requirement (10), and Local mandates prohibited (1: FL).
+- 14 states are primary-source verified (DEEP); 36 states are classification-grade from secondary compilations and explicitly labeled.
+- Federal loan rules (FHA, VA, USDA) are separated into program baseline, state/local law, appraiser site findings, and lender overlays rather than stated as blanket mandates.
+
+## Core Pages
+- [Home](https://septic-compliance.webmaster-kazu.com/): Overview and 50-state index
+- [50-State Lookup Tool](https://septic-compliance.webmaster-kazu.com/inspection/lookup/): Interactive state + transaction + financing checklist
+- [All 50 States Directory](https://septic-compliance.webmaster-kazu.com/inspection/): Full 50-state table with verification levels
+- [Who Can Inspect](https://septic-compliance.webmaster-kazu.com/inspection/who-can-inspect/): Licence requirements and where home inspectors are legally invalid
+- [How Long Valid](https://septic-compliance.webmaster-kazu.com/inspection/how-long-valid/): Report validity windows
+- [Lender & Appraiser Rules](https://septic-compliance.webmaster-kazu.com/inspection/lender-overlay/): FHA (HUD 2025-18), VA (May 2026 MPR), USDA RD Part 4, Conventional, Cash, Refinance
+- [Local Overlay States](https://septic-compliance.webmaster-kazu.com/inspection/local-overlay/): 12 states where counties or towns decide
+- [50-State Disclosure Forms](https://septic-compliance.webmaster-kazu.com/inspection/disclosure-forms/): Statutory seller disclosures
+- [Financial Assistance](https://septic-compliance.webmaster-kazu.com/financial-assistance/): Grants and low-interest loans in WA, NY, MN, and MO
+- [Corrections Log](https://septic-compliance.webmaster-kazu.com/corrections/): Public changelog, open source conflicts, and $20 accuracy bounty
+
+## Four High-Error States (Primary Statute Corrections)
+- [Florida Prohibited](https://septic-compliance.webmaster-kazu.com/inspection/florida-prohibited/): s.381.0065(4)(x) F.S. (ch.2026-62) prohibits local point-of-sale mandates
+- [Virginia HB 2671](https://septic-compliance.webmaster-kazu.com/inspection/virginia-hb2671/): Sets minimum standards for requested inspections; does not mandate one
+- [New Jersey Protocol](https://septic-compliance.webmaster-kazu.com/inspection/new-jersey-protocol/): N.J.A.C. 7:9A-12.6 sets protocol only; no state mandate or inspector licence
+- [Pennsylvania Act 537](https://septic-compliance.webmaster-kazu.com/inspection/pennsylvania-local/): Enforced locally by townships/boroughs; no statewide trigger
+
+## Primary-Verified States (14 DEEP States)
+- [Delaware (DE)](https://septic-compliance.webmaster-kazu.com/inspection/delaware/): Statewide mandatory at transfer — 7 DE Admin. Code 7101 §3.31.13 / §5.4.6.3.1 (Confidence A)
+- [Florida (FL)](https://septic-compliance.webmaster-kazu.com/inspection/florida/): Local governments are PROHIBITED from requiring it — s. 381.0065(4)(x), Florida Statutes, as amended by ch. 2026-62 (HB 589, 2026-05-06) (Confidence A)
+- [Massachusetts (MA)](https://septic-compliance.webmaster-kazu.com/inspection/massachusetts/): Statewide mandatory at transfer — 310 CMR 15.301(1) (Confidence A)
+- [Maryland (MD)](https://septic-compliance.webmaster-kazu.com/inspection/maryland/): No statewide mandate - counties and towns decide — MDE / county health department programmes (Confidence C)
+- [Minnesota (MN)](https://septic-compliance.webmaster-kazu.com/inspection/minnesota/): Seller disclosure only - no inspection required — Minn. Stat. §115.55 subd. 6 (disclosure); subd. 5 (Certificate of Compliance) (Confidence A)
+- [Missouri (MO)](https://septic-compliance.webmaster-kazu.com/inspection/missouri/): No state requirement — No state POS rule. Missouri DHSS on-site program. (Confidence A)
+- [North Carolina (NC)](https://septic-compliance.webmaster-kazu.com/inspection/north-carolina/): Seller disclosure only - no inspection required — G.S. 130A-334 et seq. (permits); G.S. 47E (disclosure); NCOWCICB certification (Confidence A)
+- [New Jersey (NJ)](https://septic-compliance.webmaster-kazu.com/inspection/new-jersey/): No statewide mandate - counties and towns decide — N.J.A.C. 7:9A-12.6 (protocol only; no statewide mandate) (Confidence A)
+- [New York (NY)](https://septic-compliance.webmaster-kazu.com/inspection/new-york/): No statewide mandate - counties and towns decide — No state POS rule. RPL §462 Property Condition Disclosure Statement. 6 NYCRR 646-3.5(a)(3) in the Lake George basin. (Confidence C)
+- [Pennsylvania (PA)](https://septic-compliance.webmaster-kazu.com/inspection/pennsylvania/): No statewide mandate - counties and towns decide — Act 537 (Sewage Facilities Act); 68 Pa.C.S. §7301-7315 (disclosure) (Confidence A)
+- [Rhode Island (RI)](https://septic-compliance.webmaster-kazu.com/inspection/rhode-island/): Cesspools only — RI Cesspool Act / DEM rules (Confidence B)
+- [Virginia (VA)](https://septic-compliance.webmaster-kazu.com/inspection/virginia/): No state requirement — Va. Code §§59.1-310.7 to 59.1-310.10 (HB 2671, 2025 Acts ch.103, eff. 2025-07-01) (Confidence A)
+- [Washington (WA)](https://septic-compliance.webmaster-kazu.com/inspection/washington/): Statewide from 2027-02-01 — WAC 246-272A-0270(k)(ii) (Confidence A)
+- [Wisconsin (WI)](https://septic-compliance.webmaster-kazu.com/inspection/wisconsin/): No statewide mandate - counties and towns decide — SPS 383.54 (maintenance); no POS mandate (Confidence A)
+
+## Data Products
+- [50-State Inspection Matrix ($79)](https://septic-compliance.webmaster-kazu.com/matrix/)
+- [Septic Financial Assistance Matrix ($49)](https://septic-compliance.webmaster-kazu.com/financial-matrix/)
+- [Compliance Bundle ($99)](https://septic-compliance.webmaster-kazu.com/bundle/)
