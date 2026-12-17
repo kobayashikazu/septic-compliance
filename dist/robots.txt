@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://septic-compliance.pages.dev/sitemap.xml
