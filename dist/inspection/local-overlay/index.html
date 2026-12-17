@@ -35,7 +35,7 @@ h3{font-size:15.5px;margin:18px 0 6px;color:var(--ink)}
 table{width:100%;border-collapse:collapse;font-size:13.5px;margin:12px 0;background:#fff}
 th{text-align:left;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);border-bottom:2px solid var(--line);padding:8px}
 td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
-.sum-tbl th{width:175px;background:#F8FAFC;color:var(--mute);border-bottom:1px solid var(--line)}
+.sum-tbl th{width:185px;background:#F8FAFC;color:var(--mute);border-bottom:1px solid var(--line)}
 .pill{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;white-space:nowrap}
 .badge-A{background:#DCFCE7;color:#166534}
 .badge-B{background:#FEF9C3;color:#713F12}
@@ -46,6 +46,9 @@ td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
 .warn-c{background:#FEE2E2;border:1px solid #FCA5A5;border-radius:8px;padding:12px 14px;font-size:13.5px;color:#991B1B;margin:14px 0}
 .blue{background:#DBEAFE;border:1px solid #93C5FD;border-radius:8px;padding:12px 14px;font-size:13.5px;color:#1E3A8A;margin:14px 0}
 .diligence{background:#F0FDF4;border:1px solid #BBF7D0;border-radius:8px;padding:14px 16px;font-size:13.5px;color:#14532D;margin:14px 0}
+.q-box{background:#fff;border:1px solid var(--line);border-left:3px solid var(--teal);border-radius:8px;padding:16px 18px;margin:16px 0}
+.q-box ol{margin:8px 0 10px 20px;padding:0}
+.q-box li{margin-bottom:6px}
 .cp{background:#fff;border:1px solid var(--line);border-left:4px solid var(--teal);border-radius:8px;padding:18px;margin:26px 0 18px;display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;box-shadow:0 1px 2px rgba(15,23,42,.05)}
 .cp .t{font-size:15px;font-weight:700;color:var(--navy);margin-bottom:4px}
 .cp .d{font-size:13px;color:var(--mute);max-width:500px}
@@ -68,7 +71,7 @@ blockquote{margin:14px 0;padding:10px 16px;border-left:3px solid var(--navy);bac
 footer{border-top:1px solid var(--line);margin-top:36px;padding:20px 18px 40px;font-size:12.5px;color:var(--mute);background:#fff}
 .footer-in{max-width:760px;margin:0 auto}
 .footer-links{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:10px}
-@media(max-width:600px){h1{font-size:23px}.v{font-size:44px}.sum-tbl th{width:125px}}</style>
+@media(max-width:600px){h1{font-size:23px}.v{font-size:44px}.sum-tbl th{width:130px}}</style>
 
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Article", "headline": "Local Overlay States: Where Counties and Towns Require Septic Inspections", "datePublished": "2026-12-18", "dateModified": "2026-12-18", "mainEntityOfPage": "https://septic-compliance.pages.dev/inspection/local-overlay/", "author": {"@type": "Organization", "name": "Septic Compliance"}, "publisher": {"@type": "Organization", "name": "Septic Compliance"}}]}</script>
 </head>
@@ -96,7 +99,19 @@ footer{border-top:1px solid var(--line);margin-top:36px;padding:20px 18px 40px;f
  <thead><tr><th>State</th><th>Where the rule lives</th></tr></thead>
  <tbody><tr><td><a href="/inspection/new-jersey/"><b>New Jersey</b> (NJ)</a></td><td>564 municipalities plus county health departments (e.g. Monmouth County publishes town by town)</td></tr><tr><td><a href="/inspection/pennsylvania/"><b>Pennsylvania</b> (PA)</a></td><td>Township and borough ordinances under Act 537</td></tr><tr><td><a href="/inspection/new-york/"><b>New York</b> (NY)</a></td><td>County health departments; town codes; the Lake George Park Commission basin rule</td></tr><tr><td><a href="/inspection/maryland/"><b>Maryland</b> (MD)</a></td><td>County health departments</td></tr><tr><td><a href="/inspection/minnesota/"><b>Minnesota</b> (MN)</a></td><td>County ordinances, strongest in shoreland and lake districts</td></tr><tr><td><a href="/inspection/wisconsin/"><b>Wisconsin</b> (WI)</a></td><td>County maintenance tracking under SPS 383.54</td></tr><tr><td><a href="/inspection/maine/"><b>Maine</b> (ME)</a></td><td>Shoreland zoning; some towns</td></tr><tr><td><a href="/inspection/new-hampshire/"><b>New Hampshire</b> (NH)</a></td><td>Shoreland Water Quality Protection Act areas</td></tr><tr><td><a href="/inspection/ohio/"><b>Ohio</b> (OH)</a></td><td>County health districts with point-of-sale programmes</td></tr><tr><td><a href="/inspection/michigan/"><b>Michigan</b> (MI)</a></td><td>County health departments</td></tr><tr><td><a href="/inspection/colorado/"><b>Colorado</b> (CO)</a></td><td>County and special-district rules</td></tr><tr><td><a href="/inspection/indiana/"><b>Indiana</b> (IN)</a></td><td>Some counties</td></tr></tbody>
 </table>
-<p>The exact phone-call question scripts for each of these 12 jurisdictions are included in the <a href="/matrix/">$79 50-State Compliance Matrix</a> (Sheet 7: Local Overlay).</p>
+<div class="q-box">
+ <h3 style="margin-top:0">Questions to ask your local septic authority</h3>
+ <ol>
+  <li>Does this property's location have a septic inspection or certification requirement when ownership transfers?</li>
+  <li>Does the requirement apply to this property type and transaction?</li>
+  <li>Must the inspection be performed by an approved or licensed professional?</li>
+  <li>Is there a required form, report, or filing deadline?</li>
+  <li>Does a recent inspection, permit, or certificate satisfy the requirement?</li>
+  <li>If an inspection identifies a problem, what must happen before or after closing?</li>
+ </ol>
+ <p style="margin:0;font-size:13px;color:var(--mute)"><b>Tip:</b> Ask the authority to point you to the applicable rule or written guidance. Requirements may differ by county or municipality.</p>
+</div>
+<p>The state-specific phone-call question scripts for each of these 12 jurisdictions are included in the <a href="/matrix/">$79 50-State Compliance Matrix</a> (Sheet 7: Local Overlay).</p>
 
 <div class="cp">
  <div>

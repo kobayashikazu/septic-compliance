@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Septic Compliance Media — Static Site Generator (v3)
+Septic Compliance Media — Static Site Generator (v4)
 Reads septic-data.json and outputs static HTML into dist/ for Cloudflare Pages.
 Zero external dependencies (Python 3 standard library only).
 """
@@ -30,6 +30,7 @@ with open(DATA_PATH, "r", encoding="utf-8") as f:
 META = DATA["meta"]
 VERIFIED_ON = META["verifiedOn"]
 _dt = datetime.strptime(VERIFIED_ON, "%Y-%m-%d")
+VERIFIED_LONG = _dt.strftime("%B %d, %Y")
 NEXT_REVIEW = (_dt + timedelta(days=90)).strftime("%Y-%m-%d")
 YEAR = VERIFIED_ON[:4]
 
@@ -54,6 +55,24 @@ FINANCE = DATA["finance"]
 CHANGELOG = META.get("changelog", [])
 
 CONF_WARN = "Two sources disagree on this figure. Do not quote it in a transaction until you have called the authority named above."
+
+# Official state/local authority names for "Who to contact"
+STATE_AUTHORITIES = {
+    "MA": "Local Board of Health and MassDEP (Title 5 programme)",
+    "DE": "Delaware DNREC (Division of Water, On-Site Wastewater)",
+    "WA": "Local Health Jurisdiction (county health department) & WA Dept. of Health",
+    "FL": "Florida Dept. of Environmental Protection (FDEP) / County Health Department",
+    "VA": "Local Health Department (VDH) and DPOR (inspector licensing)",
+    "NJ": "Municipal or County Health Department (local ordinance) & NJDEP",
+    "PA": "Local Township or Borough Sewage Enforcement Officer (SEO) / County (Delaware County)",
+    "NY": "County Health Department, Town Building/Health Office, or Lake George Park Commission",
+    "MN": "County Environmental Services / Zoning Office & MPCA",
+    "MO": "Local Public Health Agency & Missouri DHSS On-Site Program",
+    "NC": "County Environmental Health Department & NCOWCICB",
+    "WI": "County Zoning / Sanitary Permit Office (POWTS tracking)",
+    "RI": "Rhode Island Dept. of Environmental Management (RI DEM)",
+    "MD": "County Health Department & Maryland Dept. of the Environment (MDE)",
+}
 
 ALL_URLS = []
 
@@ -85,12 +104,12 @@ def split_sources(urls):
     sec = [u for u in urls if not is_primary_url(u)]
     return prim, sec
 
-def verification_label(grade, depth=None):
+def verification_label(grade):
     if grade == "A":
-        return "Statute / agency verified (A)"
+        return "Primary-source verified (A)"
     if grade == "B":
         return "Secondary compilation (B)"
-    return "Provisional / conflict (C)"
+    return "Classification-level / conflict (C)"
 
 def conf_badge(grade, short=False):
     lbl = f"Confidence {grade}" if short else verification_label(grade)
@@ -103,9 +122,42 @@ def authority_scope_label(cls):
         "CESSPOOL_ONLY": "State statute (cesspools only)",
         "LOCAL_OVERLAY": "Local ordinance (county / township)",
         "DISCLOSURE_ONLY": "State disclosure law (no state inspection mandate)",
-        "NO_REQUIREMENT": "No state mandate (lender / contract driven)",
+        "NO_REQUIREMENT": "No state mandate identified (lender / contract driven)",
         "PROHIBITED": "State statute prohibiting local POS mandates",
     }.get(cls, "State / local rule")
+
+def statewide_rule_30s(r):
+    c = r["class"]
+    if c == "STATEWIDE":
+        return "Required statewide at property transfer."
+    if c == "EFFECTIVE_2027":
+        return "Required statewide at transfer beginning February 1, 2027 (several counties already require it)."
+    if c == "CESSPOOL_ONLY":
+        return "Limited to cesspools only (permitted septic systems are not subject to a transfer mandate)."
+    if c == "PROHIBITED":
+        return "Prohibited by state statute — Florida law bars local governments from mandating a point-of-sale septic inspection (s.381.0065(4)(x) F.S.)."
+    if c == "LOCAL_OVERLAY":
+        return "No statewide transfer mandate identified; depends on county, township, or municipal rules."
+    if c == "DISCLOSURE_ONLY":
+        return "No statewide transfer-inspection requirement identified in our research (state law requires seller disclosure only)."
+    return "No statewide transfer-inspection requirement identified in our research."
+
+def local_rule_30s(r):
+    c = r["class"]
+    if c == "PROHIBITED":
+        return "Local point-of-sale mandates are preempted by state statute (subject to a narrow consolidated-government carve-out)."
+    if c == "LOCAL_OVERLAY":
+        lo = LOCAL_BY_CODE.get(r["state"])
+        where = lo["whereTheRuleLives"] if lo else "county or municipal ordinances"
+        return f"County or local rules may apply ({where}). Confirm directly with the local permitting authority."
+    if c == "EFFECTIVE_2027":
+        return "County rules already apply in multiple counties ahead of the 2027-02-01 statewide effective date. Confirm with your local health jurisdiction."
+    if c == "STATEWIDE":
+        return "Statewide rule applies; local boards of health or counties may set filing procedures or supplemental rules."
+    return "This is not a local-rule clearance. County, municipal, watershed, or shoreland requirements may still apply. Confirm with the local permitting authority."
+
+def who_to_contact(r):
+    return STATE_AUTHORITIES.get(r["state"], f"{r['stateName']} county or municipal health / permitting department")
 
 CSS = """:root{--navy:#1F3350;--teal:#0E7C86;--ink:#0F172A;--mute:#64748B;--line:#E2E8F0;--bg:#F8FAFC;--amber:#B45309;--red:#991B1B;--green:#166534}
 *{box-sizing:border-box}
@@ -136,7 +188,7 @@ h3{font-size:15.5px;margin:18px 0 6px;color:var(--ink)}
 table{width:100%;border-collapse:collapse;font-size:13.5px;margin:12px 0;background:#fff}
 th{text-align:left;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);border-bottom:2px solid var(--line);padding:8px}
 td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
-.sum-tbl th{width:175px;background:#F8FAFC;color:var(--mute);border-bottom:1px solid var(--line)}
+.sum-tbl th{width:185px;background:#F8FAFC;color:var(--mute);border-bottom:1px solid var(--line)}
 .pill{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;white-space:nowrap}
 .badge-A{background:#DCFCE7;color:#166534}
 .badge-B{background:#FEF9C3;color:#713F12}
@@ -147,6 +199,9 @@ td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
 .warn-c{background:#FEE2E2;border:1px solid #FCA5A5;border-radius:8px;padding:12px 14px;font-size:13.5px;color:#991B1B;margin:14px 0}
 .blue{background:#DBEAFE;border:1px solid #93C5FD;border-radius:8px;padding:12px 14px;font-size:13.5px;color:#1E3A8A;margin:14px 0}
 .diligence{background:#F0FDF4;border:1px solid #BBF7D0;border-radius:8px;padding:14px 16px;font-size:13.5px;color:#14532D;margin:14px 0}
+.q-box{background:#fff;border:1px solid var(--line);border-left:3px solid var(--teal);border-radius:8px;padding:16px 18px;margin:16px 0}
+.q-box ol{margin:8px 0 10px 20px;padding:0}
+.q-box li{margin-bottom:6px}
 .cp{background:#fff;border:1px solid var(--line);border-left:4px solid var(--teal);border-radius:8px;padding:18px;margin:26px 0 18px;display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;box-shadow:0 1px 2px rgba(15,23,42,.05)}
 .cp .t{font-size:15px;font-weight:700;color:var(--navy);margin-bottom:4px}
 .cp .d{font-size:13px;color:var(--mute);max-width:500px}
@@ -169,7 +224,7 @@ blockquote{margin:14px 0;padding:10px 16px;border-left:3px solid var(--navy);bac
 footer{border-top:1px solid var(--line);margin-top:36px;padding:20px 18px 40px;font-size:12.5px;color:var(--mute);background:#fff}
 .footer-in{max-width:760px;margin:0 auto}
 .footer-links{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:10px}
-@media(max-width:600px){h1{font-size:23px}.v{font-size:44px}.sum-tbl th{width:125px}}"""
+@media(max-width:600px){h1{font-size:23px}.v{font-size:44px}.sum-tbl th{width:130px}}"""
 
 CTA_HTML = """<div class="cp">
  <div>
@@ -184,6 +239,57 @@ BOUNTY_HTML = """<div class="bounty">
  If you call the authority and our figure turns out to be off, tell us.
  We pay $20 &mdash; or a year of Pro &mdash; for a correction we can verify, and we publish the correction and the date on this page.
  <a href="/corrections/">Submit a correction &rarr;</a>
+</div>"""
+
+NOT_NO_INSPECTION_HTML = f"""<div class="diligence">
+ <b>&ldquo;No statewide requirement&rdquo; does not mean &ldquo;no inspection needed.&rdquo;</b><br>
+ A state may not require an inspection at every transfer, while a county, local authority, lender, purchase contract, or the buyer's own due diligence may still call for one. Confirm the requirements for the property and loan before relying on a general state summary.
+ <a href="{EPA_BUYER_GUIDE_URL}" target="_blank" rel="noopener noreferrer">EPA Homebuyer's Guide (PDF)</a> &middot;
+ <a href="{EPA_FAQ_URL}" target="_blank" rel="noopener noreferrer">EPA Septic FAQ</a>
+</div>"""
+
+CHECKLIST_HTML = """<h2>What to check&mdash;and when</h2>
+<p style="font-size:13.5px;color:var(--mute)">General transaction steps below are separate from state-specific legal mandates above.</p>
+<h3>Before making an offer</h3>
+<ul>
+ <li>Ask whether the property is served by a septic system or another onsite wastewater system.</li>
+ <li>Ask the seller for available permits, system records, maintenance records, and prior inspection reports.</li>
+ <li>Check whether the purchase agreement gives you time to investigate the system.</li>
+ <li>Contact the local permitting or health authority if the system type, permit history, or local transfer rule is unclear.</li>
+</ul>
+<h3>After your offer is accepted</h3>
+<ul>
+ <li>Confirm which local authority regulates the property.</li>
+ <li>Ask whether the authority requires a specific inspector, form, report, or submission.</li>
+ <li>If you plan to use a mortgage, ask your lender what it requires for this property and loan.</li>
+ <li>Schedule any requested inspection early enough to allow time for reporting, follow-up, or repairs.</li>
+</ul>
+<h3>Before closing</h3>
+<ul>
+ <li>Confirm whether the report must be filed with, or approved by, an authority before transfer.</li>
+ <li>Review the written findings and obtain estimates for any recommended work.</li>
+ <li>Confirm with your lender and the local authority whether repairs, credits, or an escrow arrangement are acceptable.</li>
+ <li>Keep copies of the report, permits, approvals, and repair records.</li>
+</ul>
+<h3>After purchase</h3>
+<ul>
+ <li>Keep the system records with your home documents.</li>
+ <li>Ask the local authority or a qualified onsite wastewater professional what maintenance schedule applies to your system.</li>
+ <li><strong>Do not treat a real-estate transfer inspection as a guarantee of future performance.</strong></li>
+</ul>"""
+
+def questions_box(authority_name):
+    return f"""<div class="q-box">
+ <h3 style="margin-top:0">Questions to ask {esc(authority_name)}</h3>
+ <ol>
+  <li>Does this property's location have a septic inspection or certification requirement when ownership transfers?</li>
+  <li>Does the requirement apply to this property type and transaction?</li>
+  <li>Must the inspection be performed by an approved or licensed professional?</li>
+  <li>Is there a required form, report, or filing deadline?</li>
+  <li>Does a recent inspection, permit, or certificate satisfy the requirement?</li>
+  <li>If an inspection identifies a problem, what must happen before or after closing?</li>
+ </ol>
+ <p style="margin:0;font-size:13px;color:var(--mute)"><b>Tip:</b> Ask the authority to point you to the applicable rule or written guidance. Requirements may differ by county or municipality.</p>
 </div>"""
 
 def schema_json(headline, url_path, faqs=None):
@@ -295,15 +401,18 @@ def build_home():
     )
     body = f"""
 <div class="kicker">Septic Compliance &middot; Point-of-Sale &amp; Funding Data</div>
-<h1>Does selling a house require a septic inspection?</h1>
-<div class="sub">50 states. Seven different answers. Fourteen of them verified against the regulation itself; thirty-six classified from secondary compilations and labeled clearly.</div>
+<h1>Does a home sale require a septic inspection?</h1>
+<div class="sub"><strong>Check the state rule&mdash;and find out what else to verify before closing.</strong></div>
 {verified_line()}
 
 <div class="card">
- <h2 style="margin-top:0">Start with the interactive transaction checklist</h2>
- <p>Choose your state, transaction type, and financing to separate <strong>state/local legal mandates</strong>, <strong>lender &amp; appraiser triggers</strong>, and <strong>optional buyer due diligence</strong>. No registration or email required.</p>
- <p><a class="btn" href="/inspection/lookup/">Open the 50-State Lookup Tool &rarr;</a></p>
+ <p style="margin-top:0">The answer can depend on state law, county or local rules, the type of transaction, and your lender. A state-level &ldquo;no requirement&rdquo; result does <strong>not</strong> confirm that no local rule or lender condition applies.</p>
+ <p><strong>Choose a state to get started.</strong> For some locations, you'll also need to confirm the rule with the county or local health department.</p>
+ <p style="margin-bottom:8px"><a class="btn" href="/inspection/lookup/">Choose your state &rarr;</a></p>
+ <p style="font-size:12.5px;color:var(--mute);margin:0">50 states. Seven different answers. Fourteen verified against primary statutes; thirty-six classified from secondary compilations and labeled clearly.</p>
 </div>
+
+{NOT_NO_INSPECTION_HTML}
 
 <h2>Four states almost every published table gets wrong</h2>
 <table>
@@ -332,8 +441,8 @@ def build_home():
 <div class="grid">{state_links}</div>
 """
     write_file("index.html", render_page(
-        "Septic Compliance — Does selling a house require a septic inspection?",
-        "What the state actually requires, and who is allowed to certify it. 50 states classified, 14 verified against primary statutes. Verified " + VERIFIED_ON + ".",
+        "Septic Compliance — Does a home sale require a septic inspection?",
+        "Check the state rule and find out what else to verify before closing. 50 states classified, 14 verified against primary statutes. Verified " + VERIFIED_ON + ".",
         "/", body
     ))
 
@@ -362,7 +471,7 @@ def build_inspection_hub():
         "/inspection/", body
     ))
 
-# ============================================================ 3. LOOKUP TOOL (Step-by-step workflow, unselected default)
+# ============================================================ 3. LOOKUP TOOL
 def build_lookup():
     js_states = []
     for r in INSPECTION:
@@ -372,6 +481,9 @@ def build_lookup():
             "st": r["state"], "name": r["stateName"], "slug": r["slug"],
             "cls": r["class"], "lbl": r["classLabel"], "short": r["classShort"],
             "scope": authority_scope_label(r["class"]),
+            "statewide30s": statewide_rule_30s(r),
+            "local30s": local_rule_30s(r),
+            "contact": who_to_contact(r),
             "v": r["verdict"], "vsub": r["verdictSub"], "col": r["color"],
             "depth": r["depth"], "cite": r["citation"], "win": r["triggerWindow"],
             "val": r["validity"], "who": r["whoMayInspect"], "fee": r["typicalFee"],
@@ -395,15 +507,19 @@ dd{margin:0}
 
     body = f"""
 <div class="kicker">Point-of-sale septic inspection &middot; {VERIFIED_ON}</div>
-<h1>Does selling a house require a septic inspection?</h1>
-<div class="sub">Select your state, transaction type, and financing to separate legal mandates, lender/appraiser triggers, and buyer due diligence. No registration required.</div>
+<h1>Does a home sale require a septic inspection?</h1>
+<div class="sub">Check the state rule&mdash;and find out what else to verify before closing. No registration required.</div>
 {verified_line()}
+
+<div class="warn" style="margin-top:0">
+ <b>Important:</b> This lookup is a starting point, not a property-specific clearance. Local rules, lender requirements, and transaction-specific exceptions may change what you need to do.
+</div>
 
 <div class="card">
  <div class="step-grid">
   <div>
    <label for="st">1. State</label>
-   <select id="st"><option value="">&mdash; Select a state to begin &mdash;</option></select>
+   <select id="st"><option value="">&mdash; Choose your state &mdash;</option></select>
   </div>
   <div>
    <label for="tx">2. Transaction type</label>
@@ -426,7 +542,7 @@ dd{margin:0}
 </div>
 
 <div class="card" id="emptyState">
- <h2 style="margin-top:0">Select a state above to view your transaction checklist</h2>
+ <h2 style="margin-top:0">Choose a state above to view your 30-second answer</h2>
  <p style="color:var(--mute);margin-bottom:0">We do not pre-select a state on load so you will not mistake another state's rule for your own. Pick your state from the dropdown above (or click any state in the 50-state directory below).</p>
 </div>
 
@@ -434,22 +550,21 @@ dd{margin:0}
  <div class="verdict" id="verdict"></div>
 
  <div class="card">
-  <h2 style="margin-top:0">1. Legal &amp; local mandate</h2>
-  <dl id="detail"></dl>
+  <h2 style="margin-top:0" id="ans30Title">30-second answer</h2>
+  <table class="sum-tbl"><tbody id="ans30Body"></tbody></table>
+  <div id="whyBox" class="cite-box"></div>
   <div id="extra"></div>
   <p id="stateLink" style="margin:14px 0 0;font-size:13.5px"></p>
  </div>
 
  <div class="card">
-  <h2 style="margin-top:0">2. Financing &amp; appraiser check</h2>
-  <div id="lenderOut"></div>
- </div>
-
- <div class="diligence">
-  <b>3. Buyer due diligence (separate from legal mandates):</b> Even when neither the state nor the lender requires an inspection, the US EPA recommends a pre-purchase septic inspection covering permit records, tank condition, plumbing connections, and the drainfield.
-  <a href="{EPA_BUYER_GUIDE_URL}" target="_blank" rel="noopener noreferrer">Read EPA Homebuyer's Guide (PDF) &rarr;</a>
+  <h2 style="margin-top:0">State details &amp; financing check</h2>
+  <dl id="detail"></dl>
+  <div id="lenderOut" style="margin-top:16px;padding-top:14px;border-top:1px solid var(--line)"></div>
  </div>
 </div>
+
+{NOT_NO_INSPECTION_HTML}
 
 <div class="card">
  <h2 style="margin-top:0">All 50 states (summary)</h2>
@@ -466,7 +581,8 @@ dd{margin:0}
     script = f"""<script>
 const DATA = {json.dumps(js_states, ensure_ascii=False)};
 const LENDERS = {json.dumps(LENDERS, ensure_ascii=False)};
-const EPA_FAQ = {json.dumps(EPA_FAQ_URL)};
+const NEXT_REV = {json.dumps(NEXT_REVIEW)};
+const EPA_BUYER = {json.dumps(EPA_BUYER_GUIDE_URL)};
 const $ = id => document.getElementById(id);
 const sel = $("st"), txSel = $("tx"), finSel = $("fin");
 
@@ -498,6 +614,8 @@ function render(){{
  const d = m[code];
  const tx = txSel.value;
  const fin = finSel.value;
+ const lKey = (tx === "refi") ? "Refinance" : fin;
+ const l = lm[lKey] || lm[fin];
 
  const vd = $("verdict");
  vd.style.background = d.col;
@@ -505,15 +623,26 @@ function render(){{
   '<div class="v">' + esc(d.v) + '</div>' +
   '<div class="vs">' + esc(d.vsub) + '</div>';
 
- const rows = [];
- const push = (k,v,raw) => {{ if (v && v !== "-") rows.push("<dt>"+k+"</dt><dd>"+(raw ? v : esc(v))+"</dd>"); }};
- push("Rule scope", d.scope);
- push("Verification level", '<span class="pill badge-' + d.conf + '">' + esc(d.confLabel) + '</span> &middot; Verified ' + esc(d.ver), true);
- if (d.cite) {{
-  let citeVal = esc(d.cite);
-  if (d.primaryUrl) citeVal += ' &mdash; <a href="' + esc(d.primaryUrl) + '" target="_blank" rel="noopener noreferrer">Official source &rarr;</a>';
-  push("Citation", citeVal, true);
+ $("ans30Title").textContent = "30-second answer: septic inspections when selling in " + d.name;
+ $("ans30Body").innerHTML =
+  '<tr><th>Statewide transfer rule</th><td>' + esc(d.statewide30s) + '</td></tr>' +
+  '<tr><th>Local rules</th><td>' + esc(d.local30s) + '</td></tr>' +
+  '<tr><th>Lender requirements (' + esc(l ? l.loanType : fin) + ')</th><td>' + esc(l ? (l.requirement + " — " + l.triggerCondition) : "Ask your loan officer or underwriter.") + '</td></tr>' +
+  '<tr><th>Buyer due diligence</th><td>Separate from legal mandates: EPA recommends a pre-purchase septic inspection (<a href="' + EPA_BUYER + '" target="_blank" rel="noopener noreferrer">EPA Guide</a>).</td></tr>' +
+  '<tr><th>Who to contact</th><td>' + esc(d.contact) + '</td></tr>' +
+  '<tr><th>Evidence level</th><td><span class="pill badge-' + d.conf + '">' + esc(d.confLabel) + '</span> &middot; Last checked ' + esc(d.ver) + '</td></tr>';
+
+ let whyHtml = '<b>Why this answer?</b><br>';
+ whyHtml += '<b>Primary authority:</b> ' + (d.cite ? esc(d.cite) : 'Not yet verified against controlling statute') + (d.primaryUrl ? ' &mdash; <a href="' + esc(d.primaryUrl) + '" target="_blank" rel="noopener noreferrer">Official source &rarr;</a>' : '') + '<br>';
+ whyHtml += '<b>Verified on:</b> ' + esc(d.ver) + ' &middot; <b>Review due:</b> ' + esc(NEXT_REV);
+ if (d.depth === "CLASSIFICATION") {{
+  whyHtml += '<br><span style="color:#713F12"><b>Classification-level research:</b> Confirm with the local authority before relying on a deadline, inspector qualification, or exemption.</span>';
  }}
+ $("whyBox").innerHTML = whyHtml;
+
+ const rows = [];
+ const push = (k,v) => {{ if (v && v !== "-") rows.push("<dt>"+k+"</dt><dd>"+esc(v)+"</dd>"); }};
+ push("Rule scope", d.scope);
  if (d.win) push("Trigger / window", d.win);
  if (d.val) push("Validity", d.val);
  if (d.who) push("Who may inspect", d.who);
@@ -523,22 +652,15 @@ function render(){{
 
  let extra = "";
  if (tx === "refi") {{
-  extra += '<div class="blue"><b>Refinance selected:</b> State point-of-sale transfer mandates generally apply to ownership transfers, not refinances. Confirm any lender or appraiser conditions below.</div>';
- }}
- if (d.localWhere) {{
-  extra += '<div class="warn"><b>Local authority check required (' + esc(d.name) + '):</b> Rules live at ' + esc(d.localWhere) + '. Confirm permit records and transfer ordinances with the local permitting authority (<a href="' + EPA_FAQ + '" target="_blank" rel="noopener noreferrer">EPA local authority guidance</a>). Exact phone-call question scripts for all 12 local-overlay states are in the <a href="/matrix/">$79 Matrix</a>.</div>';
+  extra += '<div class="blue"><b>Refinance selected:</b> State point-of-sale transfer mandates generally apply to ownership transfers, not refinances. Confirm lender or appraiser conditions below.</div>';
  }}
  if (d.note) extra += '<div class="warn"><b>Key exemptions &amp; traps:</b><br>' + esc(d.note) + '</div>';
- if (d.cls === "PROHIBITED") extra += '<div class="blue"><b>Statutory prohibition:</b> A county or city in Florida may not mandate a point-of-sale septic inspection (s.381.0065(4)(x) F.S.). Inspections still occur via buyer contract contingency, appraiser/lender flags, or insurer requests.</div>';
  if (d.conf === "C") extra += '<div class="warn-c"><b>Confidence C:</b> {CONF_WARN}</div>';
- if (d.conf === "B" && d.depth === "CLASSIFICATION") extra += '<div class="warn"><b>Classification-grade only (Confidence B):</b> Identifies the state bucket only. Do not quote a filing deadline or licence name without calling the county health department.</div>';
  $("extra").innerHTML = extra;
- $("stateLink").innerHTML = '<a href="/inspection/' + d.slug + '/"><b>Open full ' + esc(d.name) + ' compliance page &rarr;</b></a>';
+ $("stateLink").innerHTML = '<a href="/inspection/' + d.slug + '/"><b>Open full ' + esc(d.name) + ' page (with transaction checklist &amp; questions to ask) &rarr;</b></a>';
 
- const lKey = (tx === "refi") ? "Refinance" : fin;
- const l = lm[lKey] || lm[fin];
  if (l) {{
-  $("lenderOut").innerHTML = '<p style="margin-top:0"><b>' + esc(l.loanType) + ':</b> ' + esc(l.requirement) + '</p>' +
+  $("lenderOut").innerHTML = '<p style="margin-top:0"><b>Financing detail (' + esc(l.loanType) + '):</b></p>' +
    '<ul>' +
    '<li><b>Program baseline:</b> ' + esc(l.programBaseline) + '</li>' +
    '<li><b>When an inspection is triggered:</b> ' + esc(l.triggerCondition) + '</li>' +
@@ -585,13 +707,33 @@ def build_state_pages():
         )
         disc = DISCLOSURE.get(r["state"], "")
         prim_urls, _ = split_sources(r["sources"])
-        inline_cite = ""
-        if r["citation"]:
-            link_part = f' &mdash; <a href="{esc(prim_urls[0])}" target="_blank" rel="noopener noreferrer">Official text / agency source &rarr;</a>' if prim_urls else ""
-            inline_cite = f"""<div class="cite-box">
- <b>Authority scope:</b> {esc(authority_scope_label(r["class"]))}<br>
- <b>Citation:</b> {esc(r["citation"])}{link_part}<br>
- <b>Verification:</b> {conf_badge(r["confidence"])} &middot; Verified <time datetime="{VERIFIED_ON}">{VERIFIED_ON}</time>
+        contact = who_to_contact(r)
+
+        # 30-second answer card (separating Statewide / Local / Lender / Buyer due diligence)
+        ans30_card = f"""<div class="card">
+ <h2 style="margin-top:0">30-second answer: septic inspections when selling in {esc(r["stateName"])}</h2>
+ <table class="sum-tbl">
+  <tbody>
+   <tr><th>Statewide transfer rule</th><td>{esc(statewide_rule_30s(r))}</td></tr>
+   <tr><th>Local rules</th><td>{esc(local_rule_30s(r))}</td></tr>
+   <tr><th>Lender requirements</th><td>A lender may require additional documentation or an inspection depending on loan type, appraiser findings, and lender overlays. Ask your loan officer or underwriter about your specific loan and property.</td></tr>
+   <tr><th>Optional buyer due diligence</th><td>Separate from legal mandates: EPA recommends a pre-purchase inspection of permits, tank, piping, and drainfield (<a href="{EPA_BUYER_GUIDE_URL}" target="_blank" rel="noopener noreferrer">EPA Guide</a>).</td></tr>
+   <tr><th>Who to contact</th><td>{esc(contact)}</td></tr>
+   <tr><th>Best next step</th><td>Confirm the rule with the authority that permits or regulates septic systems for the property's location. If a loan is involved, confirm the lender's requirements separately.</td></tr>
+   <tr><th>Evidence level</th><td>{conf_badge(r["confidence"])} &middot; Last checked <time datetime="{VERIFIED_ON}">{VERIFIED_LONG}</time></td></tr>
+  </tbody>
+ </table>
+ <div class="cite-box" style="margin-bottom:0">
+  <b>Why this answer?</b>
+  <ul style="margin:6px 0 0 18px;padding:0">
+   <li><b>Primary authority:</b> {esc(r["citation"]) if r["citation"] else "Not yet verified against controlling statute or regulation"}</li>
+   <li><b>Official guidance:</b> {f'<a href="{esc(prim_urls[0])}" target="_blank" rel="noopener noreferrer">{esc(prim_urls[0])}</a>' if prim_urls else "Confirm directly with the state or county health department"}</li>
+   <li><b>Local confirmation:</b> {esc(contact)}</li>
+   <li><b>Verified on:</b> <time datetime="{VERIFIED_ON}">{VERIFIED_ON}</time> &middot; <b>Review due:</b> {NEXT_REVIEW}</li>
+   <li><b>Confidence:</b> {conf_badge(r["confidence"])}</li>
+  </ul>
+  {"" if r["depth"] == "DEEP" else '<p style="margin:8px 0 0;color:#713F12"><b>Classification-level research:</b> This state summary has not yet been verified against the controlling statute or regulation. Confirm with the local authority before relying on a deadline, inspector qualification, or transaction-specific exemption.</p>'}
+ </div>
 </div>"""
 
         c_warn = f'<div class="warn-c">{conf_badge("C")}<br>{CONF_WARN}</div>' if r["confidence"] == "C" else ""
@@ -601,20 +743,6 @@ def build_state_pages():
             items = "".join(f'<li><b>{esc(c["field"])}:</b> {esc(c["sourceA"])} <i>vs.</i> {esc(c["sourceB"])}</li>' for c in st_conflicts)
             conflict_box = f'<div class="warn-c"><b>Open source conflict (unresolved):</b><ul>{items}</ul></div>'
 
-        local_box = ""
-        if r["state"] in LOCAL_BY_CODE:
-            lo = LOCAL_BY_CODE[r["state"]]
-            local_box = f'<div class="warn"><b>Local permitting authority:</b> Rules live at {esc(lo["whereTheRuleLives"])}. Verify permit history and local ordinances directly with the local health or permitting office (<a href="{EPA_FAQ_URL}" target="_blank" rel="noopener noreferrer">EPA FAQ</a>).</div>'
-
-        summary_rows = f"""
-  <tr><th>Rule scope</th><td>{esc(authority_scope_label(r["class"]))}</td></tr>
-  <tr><th>Requirement</th><td>{esc(r["classLabel"])}</td></tr>
-  <tr><th>Citation</th><td>{esc(r["citation"]) if r["citation"] else "Not independently verified at statute level."}</td></tr>
-  <tr><th>Who may inspect</th><td>{esc(r["whoMayInspect"]) if r["whoMayInspect"] else "Not published. Call the county health department."}</td></tr>
-  <tr><th>Validity</th><td>{esc(r["validity"]) if r["validity"] else "Not published. Call the county health department."}</td></tr>
-  <tr><th>Disclosure form</th><td>{esc(disc) if disc else "Not published."}</td></tr>
-  <tr><th>Verification</th><td>{conf_badge(r["confidence"])} &middot; Verified <time datetime="{VERIFIED_ON}">{VERIFIED_ON}</time> &middot; Next review {NEXT_REVIEW}</td></tr>
-"""
         if r["depth"] == "DEEP":
             faqs = [
                 (f"Does {r['stateName']} require a septic inspection to sell a house?",
@@ -631,12 +759,11 @@ def build_state_pages():
                  "Not as a blanket agency mandate. FHA, VA, and USDA require an inspection when the appraiser observes failure/MPR issues, when state or local law mandates it, or when the individual lender imposes an overlay.")
             ]
             deep_sections = f"""
-<h2>1. Legal &amp; local mandate: Does {esc(r["stateName"])} require a septic inspection?</h2>
+<h2>State &amp; local statutory details</h2>
 <p><strong>{esc(r["verdictSub"])}</strong> {esc(r["triggerWindow"])}</p>
-{inline_cite}
+<p><strong>Disclosure form / rule:</strong> {esc(disc) if disc else "Not published."}</p>
 {c_warn}
 {conflict_box}
-{local_box}
 
 <h2>Who is allowed to perform it (and who is NOT valid)</h2>
 <p>{esc(r["whoMayInspect"])}</p>
@@ -662,13 +789,13 @@ def build_state_pages():
                  disc or "Confirm with the local real estate board or attorney.")
             ]
             deep_sections = f"""
-<h2>1. Legal &amp; local mandate: Does {esc(r["stateName"])} require a septic inspection?</h2>
+<h2>State classification summary</h2>
 <p><strong>{esc(r["verdictSub"])}</strong> {esc(r["exemptionsAndTraps"])}</p>
+<p><strong>Disclosure form / rule:</strong> {esc(disc) if disc else "Not published."}</p>
 {c_warn}
-{local_box}
 
 <h2>What we have not verified</h2>
-<p>We classified {esc(r["stateName"])} from a 50-state compilation that states it checked the primary text. We have not independently re-read the statute. For {esc(r["stateName"])} the practical answer is <em>{esc(r["verdictSub"])}</em>, and a call to the county health department takes about ten minutes. We would rather tell you that than print a deadline or fee we cannot stand behind.</p>
+<p>We classified {esc(r["stateName"])} from a 50-state compilation that states it checked the primary text. We have not independently re-read the statute. For {esc(r["stateName"])} the practical answer is <em>{esc(r["verdictSub"])}</em>, and a call to {esc(contact)} takes about ten minutes. We would rather tell you that than print a deadline or fee we cannot stand behind.</p>
 """
 
         faq_html = "".join(f'<div class="faq-q">{esc(q)}</div><p class="faq-a">{esc(a)}</p>' for q, a in faqs)
@@ -689,19 +816,16 @@ def build_state_pages():
  <div class="vs">{esc(r["verdictSub"])}</div>
 </div>
 
-<table class="sum-tbl"><tbody>{summary_rows}</tbody></table>
+{ans30_card}
 
 {deep_sections}
 
-<h2>2. Buyer due diligence (separate from legal mandates)</h2>
-<div class="diligence">
- <b>&ldquo;No legal mandate&rdquo; does not mean &ldquo;skip the inspection.&rdquo;</b>
- Even when {esc(r["stateName"])} law and local ordinances do not require a transfer inspection, the US EPA recommends that homebuyers hire a qualified septic professional before closing to review permit/maintenance records and inspect the tank, plumbing connections, and drainfield.
- <a href="{EPA_BUYER_GUIDE_URL}" target="_blank" rel="noopener noreferrer">EPA Homebuyer's Guide to Septic Systems (PDF) &rarr;</a>
-</div>
+{questions_box(contact)}
 
-<h2>3. Financing &amp; appraiser triggers (FHA, VA, USDA)</h2>
-<p>Federal loan programmes do <strong>not</strong> impose a single blanket septic inspection mandate on every home. Instead, inspections depend on four distinct layers: <strong>program baseline</strong>, <strong>state/local law</strong>, <strong>appraiser site findings</strong>, and <strong>lender overlays</strong>:</p>
+{CHECKLIST_HTML}
+
+<h2>Financing &amp; appraiser triggers (FHA, VA, USDA)</h2>
+<p>Federal loan programmes do <strong>not</strong> impose a single blanket septic inspection mandate on every home. Inspections depend on four distinct layers: <strong>program baseline</strong>, <strong>state/local law</strong>, <strong>appraiser site findings</strong>, and <strong>lender overlays</strong>:</p>
 <table>
  <thead><tr><th>Loan type</th><th>Program baseline</th><th>When an inspection is triggered</th></tr></thead>
  <tbody>{lender_rows}</tbody>
@@ -727,7 +851,6 @@ def build_wave1():
         f'<a href="/inspection/{r["slug"]}/">{r["state"]}</a>' for r in INSPECTION if r["depth"] == "DEEP"
     )
 
-    # 5a. Florida Prohibited (with direct official Florida Statutes links inline)
     fl = BY_CODE["FL"]
     fl_381_0065 = "https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0300-0399/0381/Sections/0381.0065.html"
     fl_381_00651 = "https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0300-0399/0381/Sections/0381.00651.html"
@@ -778,7 +901,6 @@ def build_wave1():
         "/inspection/florida-prohibited/", fl_body
     ))
 
-    # 5b. Virginia HB 2671
     va = BY_CODE["VA"]
     va_body = f"""
 <div class="kicker">Statute Verification &middot; Virginia</div>
@@ -818,7 +940,6 @@ def build_wave1():
         "/inspection/virginia-hb2671/", va_body
     ))
 
-    # 5c. New Jersey Protocol
     nj = BY_CODE["NJ"]
     nj_body = f"""
 <div class="kicker">Statute Verification &middot; New Jersey</div>
@@ -857,7 +978,6 @@ def build_wave1():
         "/inspection/new-jersey-protocol/", nj_body
     ))
 
-    # 5d. Pennsylvania Local
     pa = BY_CODE["PA"]
     pa_body = f"""
 <div class="kicker">Statute Verification &middot; Pennsylvania</div>
@@ -896,7 +1016,6 @@ def build_wave1():
         "/inspection/pennsylvania-local/", pa_body
     ))
 
-    # 5e. Who Can Inspect
     who_body = f"""
 <div class="kicker">Licence &amp; Qualification Matrix</div>
 <h1>Who is allowed to perform a septic inspection?</h1>
@@ -921,7 +1040,6 @@ def build_wave1():
         "/inspection/who-can-inspect/", who_body
     ))
 
-    # 5f. How Long Valid
     valid_rows = "".join(
         f'<tr><td><a href="/inspection/{r["slug"]}/"><b>{esc(r["stateName"])}</b></a></td><td>{esc(r["validity"])}</td><td>{conf_badge(r["confidence"])}</td></tr>'
         for r in INSPECTION if r["depth"] == "DEEP" and r["validity"] and r["validity"] != "n/a"
@@ -942,7 +1060,6 @@ def build_wave1():
         "/inspection/how-long-valid/", valid_body
     ))
 
-    # 5g. Lender Overlay (Rewritten to align with HUD 2025-18, USDA RD Part 4, VA May 2026 MPR guidance)
     l_rows = "".join(
         f'<tr>'
         f'<td><b>{esc(l["loanType"])}</b><br><span style="font-size:12px;color:var(--mute)">{esc(l["requirement"])}</span></td>'
@@ -984,10 +1101,7 @@ def build_wave1():
  <li><strong>Lender overlay:</strong> Individual banks and mortgage companies may require a septic inspection under their own underwriting guidelines even when federal baselines do not.</li>
 </ol>
 
-<div class="diligence">
- <b>Separate from lender rules:</b> Even when a loan closes without a required septic inspection (or on a cash purchase), the US EPA advises buyers to order a private pre-purchase inspection of permit records, tank, piping, and drainfield.
- <a href="{EPA_BUYER_GUIDE_URL}" target="_blank" rel="noopener noreferrer">EPA Homebuyer's Guide (PDF) &rarr;</a>
-</div>
+{NOT_NO_INSPECTION_HTML}
 """
     write_file("inspection/lender-overlay/index.html", render_page(
         "Lender Septic Inspection Rules: FHA, VA, USDA & Conventional (Primary Sources)",
@@ -995,7 +1109,6 @@ def build_wave1():
         "/inspection/lender-overlay/", lender_body, wide=True
     ))
 
-    # 5h. Local Overlay
     lo_rows = "".join(
         f'<tr><td><a href="/inspection/{BY_CODE[x["state"]]["slug"]}/"><b>{esc(BY_CODE[x["state"]]["stateName"])}</b> ({x["state"]})</a></td><td>{esc(x["whereTheRuleLives"])}</td></tr>'
         for x in LOCAL_OVERLAY
@@ -1009,7 +1122,8 @@ def build_wave1():
  <thead><tr><th>State</th><th>Where the rule lives</th></tr></thead>
  <tbody>{lo_rows}</tbody>
 </table>
-<p>The exact phone-call question scripts for each of these 12 jurisdictions are included in the <a href="/matrix/">$79 50-State Compliance Matrix</a> (Sheet 7: Local Overlay).</p>
+{questions_box("your local septic authority")}
+<p>The state-specific phone-call question scripts for each of these 12 jurisdictions are included in the <a href="/matrix/">$79 50-State Compliance Matrix</a> (Sheet 7: Local Overlay).</p>
 """
     write_file("inspection/local-overlay/index.html", render_page(
         "Local Overlay States: Where Counties and Towns Require Septic Inspections",
@@ -1017,7 +1131,6 @@ def build_wave1():
         "/inspection/local-overlay/", lo_body
     ))
 
-    # 5i. Disclosure Forms
     d_rows = "".join(
         f'<tr><td><a href="/inspection/{r["slug"]}/"><b>{esc(r["stateName"])}</b> ({r["state"]})</a></td><td>{esc(DISCLOSURE.get(r["state"], ""))}</td></tr>'
         for r in INSPECTION
