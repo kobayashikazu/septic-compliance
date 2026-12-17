@@ -28,7 +28,30 @@
       "B": "Read from a secondary compilation that quotes the primary text; internally consistent; not independently re-read.",
       "C": "Two sources disagree, or the row is classification-grade only. Do not quote a deadline or a licence name from a C row until a call is made."
     },
-    "riskRule": "A C grade is only dangerous where the row makes an affirmative claim (a named licence, a filing deadline, a required document). A C grade on a 'no requirement' or 'disclosure only' row is low risk - the worst case is telling someone to check locally."
+    "riskRule": "A C grade is only dangerous where the row makes an affirmative claim (a named licence, a filing deadline, a required document). A C grade on a 'no requirement' or 'disclosure only' row is low risk - the worst case is telling someone to check locally.",
+    "changelog": [
+      {
+        "date": "2026-12-18",
+        "page": "/inspection/lender-overlay/ & all state pages",
+        "whatWeSaid": "Listed FHA, VA, and USDA loans as 'Required in practice' as a blanket rule.",
+        "whatIsCorrect": "Separated program baseline, state/local law, appraiser triggers, and lender overlays based on HUD Mortgagee Letter 2025-18, USDA RD Lender Training Part 4, and VA Appraiser/MPR guidance (May 2026 update).",
+        "source": "HUD / USDA / VA official publications"
+      },
+      {
+        "date": "2026-12-18",
+        "page": "/inspection/florida-prohibited/ & /inspection/florida/",
+        "whatWeSaid": "Cited s.381.0065(4)(x) F.S. while linking only practitioner blogs in Sources.",
+        "whatIsCorrect": "Added direct links to official Florida Statutes §381.0065 and §381.00651 alongside statutory claims, and separated primary statutes from secondary practitioner references.",
+        "source": "Florida Legislature Official Statutes"
+      },
+      {
+        "date": "2026-12-18",
+        "page": "/inspection/lookup/ & all state pages",
+        "whatWeSaid": "Lookup defaulted to Massachusetts on load; state pages did not separate legal mandates from buyer due diligence.",
+        "whatIsCorrect": "Set lookup default to unselected state with transaction & financing workflow; added distinct 'Buyer due diligence (separate from legal mandates)' section citing EPA Homebuyer's Guide.",
+        "source": "US EPA Septic Guidance"
+      }
+    ]
   },
   "inspection": [
     {
@@ -227,6 +250,8 @@
       "exemptionsAndTraps": "This is the single most useful negative in the whole matrix. Florida does not merely decline to require a point-of-sale inspection - it forbids local governments from imposing one (subject to a consolidated-government carve-out). Chapter 2026-62 also bars a city or county from requiring a septic construction permit before issuing a building or plumbing permit for a single-family home if the applicant shows the septic application was submitted. What still drives inspections: the buyer's contract contingency, the lender, the insurer, and the seller's Johnson v. Davis disclosure duty for known material facts.",
       "confidence": "A",
       "sources": [
+        "https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0300-0399/0381/Sections/0381.0065.html",
+        "https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0300-0399/0381/Sections/0381.00651.html",
         "https://tallahasseesepticrepair.com/research/florida-septic-permit-requirements-by-county/",
         "https://mclauchlinsepticandplumbing.com/blog/septic-system-in-florida/"
       ]
@@ -1611,33 +1636,63 @@
   "lenders": [
     {
       "loanType": "FHA",
-      "requirement": "Required in practice",
-      "whatDrivesIt": "FHA guidelines require an inspection when the property relies on a private septic system. The appraiser flags it and the lender conditions closing on it."
+      "requirement": "Conditional (not a blanket mandate)",
+      "programBaseline": "Appraiser observes site conditions; FHA does not impose a blanket inspection on every private septic system.",
+      "triggerCondition": "Required when the appraiser observes evidence of malfunction/failure, or when state/local law or the lender requires it.",
+      "whoDecides": "Appraiser (site observation), state/local authority, and lender underwriting overlay.",
+      "whatDrivesIt": "HUD Mortgagee Letter 2025-18 directs appraisers to check for visible signs of failure and call for an inspection when adverse conditions are observed. Individual lenders and state/local laws may still impose stricter overlays.",
+      "sourceLabel": "HUD Mortgagee Letter 2025-18 (PDF)",
+      "sourceUrl": "https://www.hud.gov/sites/dfiles/OCHCO/documents/2025-18hsgml.pdf"
     },
     {
       "loanType": "VA",
-      "requirement": "Required in practice",
-      "whatDrivesIt": "VA requires well and septic inspections where applicable, performed by a qualified inspector."
+      "requirement": "Conditional (appraisal ≠ inspection)",
+      "programBaseline": "VA clarifies that a VA appraisal is not a home inspection and a separate home/septic inspection is not automatically required for every loan.",
+      "triggerCondition": "Required when the VA appraiser flags a Minimum Property Requirement (MPR) concern (updated MPRs effective May 2026), or when state/local rules or the lender require verification.",
+      "whoDecides": "VA appraiser (MPR check), local health authority, and lender.",
+      "whatDrivesIt": "VA's official appraiser guidance distinguishes appraisal from inspection; however, MPR compliance (including the May 2026 update), local ordinances, or lender overlays can still trigger a septic inspection.",
+      "sourceLabel": "VA Home Loans Appraiser Training & MPR Guidance",
+      "sourceUrl": "https://www.benefits.va.gov/HOMELOANS/training/appraiser/"
     },
     {
       "loanType": "USDA Rural Development",
-      "requirement": "Required in practice",
-      "whatDrivesIt": "Same requirement as FHA. Common on rural properties."
+      "requirement": "Conditional (no blanket USDA rule)",
+      "programBaseline": "For existing dwellings, USDA does not impose a blanket additional septic inspection requirement.",
+      "triggerCondition": "Required when mandated by state/local law, flagged by the appraiser or inspector, or required by the participating lender.",
+      "whoDecides": "State/local authority, appraiser/inspector, and lender.",
+      "whatDrivesIt": "USDA RD lender training states that USDA does not universally require additional inspections on existing homes unless triggered by state law, the appraiser, an inspector, or the lender's own policy.",
+      "sourceLabel": "USDA RD New Lender Training Part 4 (PDF)",
+      "sourceUrl": "https://www.rd.usda.gov/media/file/download/new-lender-training-part-4-508.pdf"
     },
     {
       "loanType": "Conventional (Fannie/Freddie)",
-      "requirement": "Usually required",
-      "whatDrivesIt": "Most conventional lenders require one when the appraisal or the property disclosure flags a private system. Underwriting guidelines vary slightly by lender."
+      "requirement": "Lender / appraiser dependent",
+      "programBaseline": "No universal agency-wide mandate for functioning systems without adverse signs.",
+      "triggerCondition": "Triggered when the appraisal, seller disclosure, or local ordinance flags a private septic issue, or by lender-specific underwriting overlays.",
+      "whoDecides": "Underwriter, appraiser, and local authority.",
+      "whatDrivesIt": "Underwriting policies vary by lender. Appraiser comments or disclosure flags routinely lead lenders to condition closing on a septic inspection.",
+      "sourceLabel": "Check lender underwriting guide & local health authority",
+      "sourceUrl": "https://www.epa.gov/septic/frequent-questions-septic-systems"
     },
     {
       "loanType": "Cash",
-      "requirement": "Not required",
-      "whatDrivesIt": "No lender condition. Still the highest-risk buyer position: a failed system is the buyer's problem the day after closing."
+      "requirement": "No lender requirement",
+      "programBaseline": "No lender underwriting condition applies.",
+      "triggerCondition": "State or local transfer mandates still apply. Otherwise optional — driven by buyer's contract contingency.",
+      "whoDecides": "State/local law (if any) and the buyer.",
+      "whatDrivesIt": "No lender condition, which places 100% of post-closing failure risk on the buyer unless the buyer orders a private pre-purchase inspection.",
+      "sourceLabel": "EPA Homebuyer's Guide to Septic Systems (PDF)",
+      "sourceUrl": "https://www.epa.gov/sites/default/files/2017-08/documents/170803-homebuyerssepticguide_508c.pdf"
     },
     {
       "loanType": "Refinance",
-      "requirement": "Usually NOT required",
-      "whatDrivesIt": "Conventional refinances typically do not require one. FHA and VA refinances may, especially with prior septic issues or an old report."
+      "requirement": "Usually not required unless flagged",
+      "programBaseline": "Most conventional refinances do not require a septic inspection.",
+      "triggerCondition": "May be triggered if an appraisal flags visible failure, prior septic issues exist, or a specific FHA/VA/lender overlay applies.",
+      "whoDecides": "Lender and appraiser.",
+      "whatDrivesIt": "Transfer-of-ownership statutes generally exempt refinances (e.g., MA Title 5), so only lender or appraiser flags apply.",
+      "sourceLabel": "HUD / VA / Lender specific",
+      "sourceUrl": "https://www.hud.gov/sites/dfiles/OCHCO/documents/2025-18hsgml.pdf"
     }
   ],
   "localOverlay": [

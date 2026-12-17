@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Corrections Log &amp; $20 Accuracy Bounty — Septic Compliance</title>
-<meta name="description" content="Public corrections log and open source conflicts for Septic Compliance. $20 bounty for verifiable corrections.">
+<meta name="description" content="Public corrections log, turnaround SLA, version archive policy, and open source conflicts for Septic Compliance.">
 <link rel="canonical" href="https://septic-compliance.pages.dev/corrections/">
 <style>:root{--navy:#1F3350;--teal:#0E7C86;--ink:#0F172A;--mute:#64748B;--line:#E2E8F0;--bg:#F8FAFC;--amber:#B45309;--red:#991B1B;--green:#166534}
 *{box-sizing:border-box}
@@ -35,14 +35,17 @@ h3{font-size:15.5px;margin:18px 0 6px;color:var(--ink)}
 table{width:100%;border-collapse:collapse;font-size:13.5px;margin:12px 0;background:#fff}
 th{text-align:left;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);border-bottom:2px solid var(--line);padding:8px}
 td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
-.sum-tbl th{width:170px;background:#F8FAFC;color:var(--mute);border-bottom:1px solid var(--line)}
+.sum-tbl th{width:175px;background:#F8FAFC;color:var(--mute);border-bottom:1px solid var(--line)}
 .pill{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;white-space:nowrap}
 .badge-A{background:#DCFCE7;color:#166534}
 .badge-B{background:#FEF9C3;color:#713F12}
 .badge-C{background:#FEE2E2;color:#991B1B}
+.cite-box{background:#F8FAFC;border:1px solid var(--line);border-left:3px solid var(--navy);border-radius:6px;padding:12px 14px;font-size:13px;margin:12px 0}
+.cite-box b{color:var(--navy)}
 .warn{background:#FEF9C3;border:1px solid #FDE047;border-radius:8px;padding:12px 14px;font-size:13.5px;color:#713F12;margin:14px 0}
 .warn-c{background:#FEE2E2;border:1px solid #FCA5A5;border-radius:8px;padding:12px 14px;font-size:13.5px;color:#991B1B;margin:14px 0}
 .blue{background:#DBEAFE;border:1px solid #93C5FD;border-radius:8px;padding:12px 14px;font-size:13.5px;color:#1E3A8A;margin:14px 0}
+.diligence{background:#F0FDF4;border:1px solid #BBF7D0;border-radius:8px;padding:14px 16px;font-size:13.5px;color:#14532D;margin:14px 0}
 .cp{background:#fff;border:1px solid var(--line);border-left:4px solid var(--teal);border-radius:8px;padding:18px;margin:26px 0 18px;display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;box-shadow:0 1px 2px rgba(15,23,42,.05)}
 .cp .t{font-size:15px;font-weight:700;color:var(--navy);margin-bottom:4px}
 .cp .d{font-size:13px;color:var(--mute);max-width:500px}
@@ -50,9 +53,10 @@ td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
 .btn:hover{opacity:.92;text-decoration:none}
 .bounty{background:#FFF7ED;border:1px solid #FDBA74;border-radius:8px;padding:14px 16px;font-size:13px;color:#7C2D12;margin:18px 0}
 .bounty a{color:#9A3412;font-weight:700;text-decoration:underline}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin:14px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin:14px 0}
 .grid-card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px 14px;display:block;color:var(--ink)}
 .grid-card:hover{border-color:var(--teal);text-decoration:none}
+.pill-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
 .price-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin:18px 0}
 .price-card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:18px;display:flex;flex-direction:column;justify-content:space-between}
 .price-card.featured{border:2px solid var(--teal)}
@@ -60,10 +64,11 @@ td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
 blockquote{margin:14px 0;padding:10px 16px;border-left:3px solid var(--navy);background:#F1F5F9;font-size:14px;color:var(--ink)}
 .faq-q{font-weight:700;margin:14px 0 4px;color:var(--navy)}
 .faq-a{margin:0 0 12px}
+.step-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
 footer{border-top:1px solid var(--line);margin-top:36px;padding:20px 18px 40px;font-size:12.5px;color:var(--mute);background:#fff}
 .footer-in{max-width:760px;margin:0 auto}
 .footer-links{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:10px}
-@media(max-width:600px){h1{font-size:23px}.v{font-size:44px}.sum-tbl th{width:120px}}</style>
+@media(max-width:600px){h1{font-size:23px}.v{font-size:44px}.sum-tbl th{width:125px}}</style>
 
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Article", "headline": "Corrections Log & $20 Accuracy Bounty — Septic Compliance", "datePublished": "2026-12-18", "dateModified": "2026-12-18", "mainEntityOfPage": "https://septic-compliance.pages.dev/corrections/", "author": {"@type": "Organization", "name": "Septic Compliance"}, "publisher": {"@type": "Organization", "name": "Septic Compliance"}}]}</script>
 </head>
@@ -88,10 +93,17 @@ footer{border-top:1px solid var(--line);margin-top:36px;padding:20px 18px 40px;f
 <div class="meta-line">Verified <time datetime="2026-12-18">2026-12-18</time> &middot; Next review 2027-03-18</div>
 <p>If you call a state or county authority and find that any figure on this site is outdated or incorrect, email <a href="mailto:corrections@example.com">corrections@example.com</a>. We pay <strong>$20 &mdash; or one year of Pro</strong> &mdash; for any verifiable correction, and we publish it below with the date.</p>
 
-<h2>Published corrections</h2>
+<h2>Turnaround &amp; version policy</h2>
+<ul>
+ <li><strong>Verification &amp; publishing turnaround:</strong> Submitted corrections are reviewed against primary statutory or agency sources within <strong>5 business days</strong>. Verified fixes are published to the site immediately and logged below.</li>
+ <li><strong>Handling of prior editions:</strong> Paid workbooks are never silently overwritten. Each quarterly or major revision is added with a new dated filename while prior editions stay accessible for reference.</li>
+</ul>
+
+<h2>Published corrections &amp; change log</h2>
 <table>
  <thead><tr><th>Date</th><th>Page</th><th>What we said</th><th>What is correct</th><th>Source</th></tr></thead>
  <tbody>
+  <tr><td>2026-12-18</td><td>/inspection/lender-overlay/ &amp; all state pages</td><td>Listed FHA, VA, and USDA loans as &#x27;Required in practice&#x27; as a blanket rule.</td><td>Separated program baseline, state/local law, appraiser triggers, and lender overlays based on HUD Mortgagee Letter 2025-18, USDA RD Lender Training Part 4, and VA Appraiser/MPR guidance (May 2026 update).</td><td>HUD / USDA / VA official publications</td></tr><tr><td>2026-12-18</td><td>/inspection/florida-prohibited/ &amp; /inspection/florida/</td><td>Cited s.381.0065(4)(x) F.S. while linking only practitioner blogs in Sources.</td><td>Added direct links to official Florida Statutes §381.0065 and §381.00651 alongside statutory claims, and separated primary statutes from secondary practitioner references.</td><td>Florida Legislature Official Statutes</td></tr><tr><td>2026-12-18</td><td>/inspection/lookup/ &amp; all state pages</td><td>Lookup defaulted to Massachusetts on load; state pages did not separate legal mandates from buyer due diligence.</td><td>Set lookup default to unselected state with transaction &amp; financing workflow; added distinct &#x27;Buyer due diligence (separate from legal mandates)&#x27; section citing EPA Homebuyer&#x27;s Guide.</td><td>US EPA Septic Guidance</td></tr>
   <tr><td>2026-12-18</td><td>Initial release</td><td>Edition 2026-12 published</td><td>50 states classified; 14 deep-dived</td><td>Primary statutes &amp; agency pages</td></tr>
  </tbody>
 </table>
